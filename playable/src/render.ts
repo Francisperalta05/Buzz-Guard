@@ -273,7 +273,10 @@ function drawUi(ctx: CanvasRenderingContext2D, v: View, flow: Flow, time: number
   }
   // botón de descarga: pequeño y persistente, abajo-izquierda (lejos del cierre de la red, arriba-derecha)
   if (flow.stage !== 'fin') {
-    const sz = Math.max(minPx, 64), m = 14 * u, dl: Button = { id: 'download', x: m, y: H - m - sz, w: sz, h: sz };
+    const sz = Math.max(minPx, 64), m = 14 * u;
+    // si no cabe bajo la rejilla (horizontal), se coloca fuera del tablero, en el lateral izquierdo
+    const fitsBelow = sz + 2 * m <= H - (OY + RULES.rows * CELL);
+    const dl: Button = { id: 'download', x: fitsBelow ? m : -(sz + m), y: H - m - sz, w: sz, h: sz };
     ctx.save(); ctx.translate(dl.x + sz / 2, dl.y + sz / 2);
     ctx.shadowColor = '#2ec4b6'; ctx.shadowBlur = 18; ctx.fillStyle = '#2ec4b6'; ctx.beginPath(); ctx.arc(0, 0, sz / 2, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
     ctx.strokeStyle = '#fff'; ctx.lineWidth = sz * 0.1; ctx.lineCap = 'round'; ctx.lineJoin = 'round';

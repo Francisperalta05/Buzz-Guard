@@ -7,7 +7,7 @@ on:
 
 jobs:
   web:
-    name: Playable (lint, tests, build, e2e)
+    name: Playable (lint, tests, bot, build, e2e)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -22,7 +22,7 @@ jobs:
       - run: npm --prefix playable ci
       - name: Lint (tipos estrictos)
         run: npm run lint
-      - name: Niveles válidos
+      - name: Niveles válidos (esquema, mapas, portales, móviles)
         run: npm run validate:levels
       - name: Tests
         run: npm test
