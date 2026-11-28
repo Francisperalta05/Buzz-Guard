@@ -26,3 +26,9 @@
 | 2026-11-27 | Mosquito dibujado a 1.3x del tamaño físico (cuerpo ≈ hitbox con alas) | «Mosquitos grandes y expresivos» |
 | 2026-11-27 | Botón de reintentar abajo (y=1060) y mosquitos se esfuman al ganar | No tapar al personaje feliz |
 | 2026-11-27 | Los toques tras ganar/perder se ignoran 350 ms | Evitar reinicios accidentales; el reinicio en sí tarda ~2 ms |
+| 2026-11-27 | El anuncio salta el estado `intro` (el juego Flutter lo conserva) | El primer toque debe valer desde el segundo 0 |
+| 2026-11-27 | Mismo build para todas las redes salvo `__NETWORK__` y, en Google, `exitapi.js` | Una sola fuente; el verificador lo comprueba |
+| 2026-11-27 | Mintegral: ZIP con `buzz_guard.html` (nombre idéntico) y `gameReady`/`gameEnd`/`install` si existen | Solo fuentes de terceros; sin confirmar |
+| 2026-11-27 | TikTok: `config.json` con `playable_orientation: 0` | Valor PROVISIONAL, sin confirmar en documentación oficial |
+| 2026-11-27 | Horizontal: se mantiene el mundo 720×1280 centrado y escalado a la altura, con laterales de fondo oscurecido | Conserva mecánica y estado idénticos; cada banda vertical en móviles muy alargados es fondo |
+| 2026-11-27 | Botones táctiles ≥ 56 px CSS calculados con la escala real | Spec §6 (≥ 48 px) |

@@ -20,3 +20,11 @@ Objetivo común: **< 1 MB por build** (cumple el mínimo más estricto, Google 1
 - Mintegral: API exacta de CTA (`window.install`) y flujo `gameReady`/`gameEnd` en la guía oficial.
 - AppLovin: si `mraid.open` para CTA de tienda está habilitado en la cuenta.
 - Orientación, audio y reglas de autoplay por red: no verificados individualmente.
+
+## Implementación (fase 5)
+- Adaptadores en `playable/src/net/adapter.ts`; la red se fija en build (`NETWORK=<red>`).
+- ⚠️ Google: el `<script>` de `exitapi.js` (`https://tpc.googlesyndication.com/pagead/gadgets/html5/api/exitapi.js`) se escribió de memoria; la documentación consultada solo dice «cargarlo en `<head>`». Confirmar la URL antes de subir.
+- ⚠️ TikTok: la URL del SDK de playable y los valores de `config.json` no están confirmados; el adaptador usa `window.openAppStore` si existe y, si no, `window.open`.
+- ⚠️ Mintegral: `window.install` y `gameReady`/`gameEnd` no verificados en la guía oficial.
+- Unity: se espera `viewableChange` antes de empezar; la tienda solo se abre desde un toque en el CTA o en el botón de descarga.
+- Verificador: `npm run verify:builds` (peso < 1 MB, sin URLs ni recursos externos, sin `fetch`/XHR/`localStorage`, CTA correcta por red, contenido de los ZIP).

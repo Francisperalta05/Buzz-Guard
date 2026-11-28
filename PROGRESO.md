@@ -33,5 +33,14 @@
 - Visto en navegador: pantalla de espera, dibujo y simulación con mosquitos. NO se llegó a ver en pantalla la victoria/derrota ya reubicadas (el panel quedó oculto); cubierto por tests de lógica. Se revisará con Playwright en la fase 5.
 - Sin probar: sonido real a oído, vibración en dispositivo
 
+## Fase 5 – Playable completo y builds por red: COMPLETA
+- [x] Nivel 2 (dos criaderos) y test genérico por nivel (`levels.test.ts`): pierde sin dibujar y gana con `trazoSolucion` ±8 px
+- [x] Guion (`flow.ts`): mano tutorial desde 0 s → nivel 1 → nivel 2 → pantalla final (icono, nombre, estrellas, «Jugar gratis»); 2 derrotas seguidas ofrecen Pista y CTA sin obligar; 5 s sin interacción vuelve la mano; botón de descarga persistente abajo-izquierda
+- [x] Adaptadores `AdNetwork { ready, onVisibility, openStore, gameEnd }` (`net/adapter.ts`): AppLovin/Unity (MRAID), Meta, Google, TikTok, Mintegral y web de pruebas
+- [x] `npm run build` genera 7 builds autocontenidos (254 KB, 59 KB gzip) + `google.zip`, `tiktok.zip`, `mintegral.zip`; `tools/verify-builds.mjs` comprueba peso < 1 MB, cero peticiones externas (salvo exitapi.js de Google) y la llamada de CTA de cada red
+- [x] Playwright (Chrome real, 6 tests): flujo completo con CTA simulado, derrotas+pista, mano a los 5 s, vertical/horizontal sin perder estado, pausa al ocultar, multitáctil ignorado
+- [x] Capturas en `docs/capturas/` revisadas; corregido: la pantalla final dejaba ver «You did it!» debajo; la intro de 0.5 s tragaba el primer toque (ahora el anuncio es interactivo desde el primer frame)
+- No probado: validadores oficiales de cada red, dispositivos reales, rendimiento 60 fps en gama media (fase 7)
+
 ## Cómo retomar
-`cd buzz_guard && npm install && npm --prefix playable install && npm test`. Siguiente: fase 5 (playable completo, adaptadores por red, Playwright).
+`cd buzz_guard && npm install && npm --prefix playable install && npm test`. Siguiente: fase 6 (Flutter y 20 niveles).

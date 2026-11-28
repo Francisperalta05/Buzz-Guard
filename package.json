@@ -4,7 +4,9 @@
   "type": "module",
   "scripts": {
     "validate:levels": "node tools/validate-levels.mjs",
-    "test": "vitest run && npm --prefix playable test"
+    "test": "vitest run && npm --prefix playable test",
+    "build": "npm --prefix playable run build && node tools/verify-builds.mjs",
+    "verify:builds": "node tools/verify-builds.mjs"
   },
   "devDependencies": {
     "ajv": "^8.20.0",

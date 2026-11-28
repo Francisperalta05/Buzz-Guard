@@ -1,0 +1,19 @@
+{
+  "id": 2,
+  "version": 1,
+  "idea": "Dos criaderos: hay que proteger ambos lados.",
+  "duracion": 8,
+  "tinta": 650,
+  "personaje": { "x": 360, "y": 912, "ancho": 120, "alto": 70 },
+  "criaderos": [
+    { "x": 110, "y": 430, "cantidad": 6, "intervalo": 0.6 },
+    { "x": 610, "y": 430, "cantidad": 6, "intervalo": 0.6, "retraso": 0.3 }
+  ],
+  "obstaculos": [
+    { "tipo": "plataforma", "x": 360, "y": 960, "ancho": 560, "alto": 24 }
+  ],
+  "peligros": [],
+  "umbralesEstrellas": { "tres": 0.7, "dos": 0.9 },
+  "trazoSolucion": [[210, 840], [360, 700], [510, 840]],
+  "pista": "pista.dosLados"
+}

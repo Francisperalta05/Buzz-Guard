@@ -1,4 +1,3 @@
-import levelData from '../../levels/nivel_01.json';
 import { PHYSICS } from './core/headless';
 import { GameState } from './core/state';
 import { Simulation } from './core/sim';
@@ -17,10 +16,12 @@ export interface Particle { x: number; y: number; vx: number; vy: number; life: 
 
 /** Controlador: une entrada, estados, trazo y simulación. Sin DOM. */
 export class Game {
-  readonly level = levelData as unknown as LevelData;
+  readonly level: LevelData;
   readonly state = new GameState();
-  sim = new Simulation(this.level, PHYSICS);
-  stroke = new Stroke(this.level, PHYSICS);
+  sim: Simulation;
+  stroke: Stroke;
+  /** Si es false, la pantalla de victoria no muestra el botón de reintentar (el guion avanza solo). */
+  showRetryOnWin = true;
   stars = 0;
   paused = false;
   /** Opción de accesibilidad: sin sacudidas. */
@@ -37,6 +38,15 @@ export class Game {
   private acc = 0;
   private introT = 0;
   private retryReady = 0;
+
+  constructor(level: LevelData) {
+    this.level = level;
+    this.sim = new Simulation(level, PHYSICS);
+    this.stroke = new Stroke(level, PHYSICS);
+  }
+
+  /** El anuncio es interactivo desde el primer frame: salta la intro. */
+  skipIntro(): void { this.state.go('esperando'); }
 
   get alpha(): number { return this.acc / PHYSICS.paso.dt; }
 

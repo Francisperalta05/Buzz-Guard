@@ -1,5 +1,6 @@
 import { PHYSICS } from './core/headless';
-import type { Game } from './game';
+import type { Flow, Button } from './flow';
+import { handPose } from './flow';
 import type { Sprites } from './art/loader';
 import texts from '../../shared/texts.json';
 
@@ -9,7 +10,7 @@ type Lang = keyof typeof texts;
 export const LANG: Lang = (typeof navigator !== 'undefined' && navigator.language.toLowerCase().startsWith('es')) ? 'es' : 'en';
 const T = (k: string): string => (texts[LANG] as Record<string, string>)[k] ?? k;
 
-export interface View { scale: number; ox: number; oy: number; safeTop: number }
+export interface View { scale: number; ox: number; oy: number; safeTop: number; /** unidades de mundo por px CSS */ u: number }
 
 export function fit(canvas: HTMLCanvasElement, safeTopPx = 0): View {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -18,7 +19,7 @@ export function fit(canvas: HTMLCanvasElement, safeTopPx = 0): View {
     canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
   }
   const scale = Math.min(canvas.width / W, canvas.height / H);
-  return { scale, ox: (canvas.width - W * scale) / 2, oy: (canvas.height - H * scale) / 2, safeTop: (safeTopPx * dpr) / scale };
+  return { scale, ox: (canvas.width - W * scale) / 2, oy: (canvas.height - H * scale) / 2, safeTop: (safeTopPx * dpr) / scale, u: dpr / scale };
 }
 
 const rot = (ctx: CanvasRenderingContext2D, x: number, y: number, a: number, f: () => void) => {
@@ -49,10 +50,17 @@ function hazard(ctx: CanvasRenderingContext2D, t: string, x: number, y: number, 
   }
 }
 
-export function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, v: View, g: Game, spr: Sprites, bg: CanvasImageSource): void {
+export function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, v: View, flow: Flow, spr: Sprites, bg: CanvasImageSource): void {
+  const g = flow.game;
   const time = performance.now() / 1000;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = '#0b1030'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  // relleno de los laterales en horizontal: fondo "cover" oscurecido
+  const cover = Math.max(canvas.width / W, canvas.height / H);
+  if (canvas.width > W * v.scale + 2 || canvas.height > H * v.scale + 2) {
+    ctx.drawImage(bg, (canvas.width - W * cover) / 2, (canvas.height - H * cover) / 2, W * cover, H * cover);
+    ctx.fillStyle = 'rgba(8,4,30,0.6)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
   ctx.setTransform(v.scale, 0, 0, v.scale, v.ox, v.oy);
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
 
@@ -65,6 +73,7 @@ export function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, v
     ctx.translate(snap.char.x, snap.char.y); ctx.scale(k, k); ctx.translate(-snap.char.x, -snap.char.y);
   }
   ctx.drawImage(bg, 0, 0, W, H);
+  if (flow.stage === 'fin') { ctx.restore(); drawUi(ctx, v, flow, spr, time); return; } // pantalla final: solo fondo y tarjeta
 
   for (const o of snap.obstacles) rot(ctx, o.x, o.y, o.a, () => plank(ctx, o.w, o.h));
   for (const h of g.level.peligros) hazard(ctx, h.tipo, h.x, h.y, h.ancho, h.alto, time);
@@ -153,7 +162,8 @@ export function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, v
         star(ctx, 180 + i * 180, 520 - (i === 1 ? 30 : 0), 62 * sc, shown ? '#ffd93b' : '#4a3a7a');
       }
     }
-    // botón grande de reintentar (≥ 48 px, redondo, con icono y texto)
+    // botón grande de reintentar (redondo, con icono y texto)
+    if (s === 'perdido' || g.showRetryOnWin) {
     const by = 1060, a = Math.min(1, g.resultT / 0.4);
     ctx.save(); ctx.translate(W / 2, by); ctx.scale(0.6 + 0.4 * a, 0.6 + 0.4 * a);
     ctx.fillStyle = '#2ec4b6'; ctx.strokeStyle = OUT; ctx.lineWidth = 8;
@@ -164,7 +174,9 @@ export function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, v
     ctx.restore();
     ctx.font = 'bold 44px sans-serif'; ctx.fillStyle = '#fff'; ctx.strokeStyle = OUT; ctx.lineWidth = 8;
     ctx.strokeText(T('reintentar'), W / 2, by + 150); ctx.fillText(T('reintentar'), W / 2, by + 150);
+    }
   }
+  drawUi(ctx, v, flow, spr, time);
 }
 
 function star(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, color: string): void {
@@ -174,4 +186,87 @@ function star(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, co
     ctx[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * rr, y + Math.sin(a) * rr);
   }
   ctx.closePath(); ctx.fillStyle = color; ctx.strokeStyle = OUT; ctx.lineWidth = 8; ctx.lineJoin = 'round'; ctx.stroke(); ctx.fill();
+}
+
+const pill = (ctx: CanvasRenderingContext2D, b: Button, fill: string, label: string, size: number, pulse = 0): void => {
+  const k = 1 + pulse * Math.sin(performance.now() / 220) * 0.04;
+  ctx.save(); ctx.translate(b.x + b.w / 2, b.y + b.h / 2); ctx.scale(k, k);
+  ctx.fillStyle = fill; ctx.strokeStyle = OUT; ctx.lineWidth = 8; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.roundRect(-b.w / 2, -b.h / 2, b.w, b.h, b.h / 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.font = `bold ${size}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.strokeStyle = OUT; ctx.lineWidth = 7; ctx.strokeText(label, 0, 3); ctx.fillText(label, 0, 3);
+  ctx.restore(); ctx.textBaseline = 'alphabetic';
+};
+
+function hand(ctx: CanvasRenderingContext2D, x: number, y: number, down: boolean, alpha: number): void {
+  ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.rotate(-0.35); ctx.scale(down ? 1.3 : 1.45, down ? 1.3 : 1.45);
+  ctx.fillStyle = '#ffe0c2'; ctx.strokeStyle = OUT; ctx.lineWidth = 6; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.roundRect(-13, 0, 26, 70, 13); ctx.fill(); ctx.stroke();            // dedo índice
+  ctx.beginPath(); ctx.roundRect(-34, 42, 68, 56, 22); ctx.fill(); ctx.stroke();           // palma
+  ctx.beginPath(); ctx.ellipse(-38, 62, 12, 22, 0.5, 0, 7); ctx.fill(); ctx.stroke();      // pulgar
+  ctx.restore();
+}
+
+function drawUi(ctx: CanvasRenderingContext2D, v: View, flow: Flow, spr: Sprites, time: number): void {
+  const g = flow.game, s = g.state.current, u = v.u;
+  const btns: Button[] = [];
+  const minPx = 56 * u; // objetivo táctil ≥ 48 px CSS
+  // mano tutorial (inicio, 5 s sin interactuar, o pista)
+  if (flow.stage !== 'fin' && flow.handOn && s === 'esperando') {
+    const path = flow.handPath, hp = handPose(path, flow.handT);
+    ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.setLineDash([2, 22]); ctx.lineWidth = 12; ctx.strokeStyle = '#ffe066'; ctx.globalAlpha = 0.9 * hp.alpha;
+    ctx.beginPath(); ctx.moveTo(path[0]![0], path[0]![1]);
+    let acc = 0; const lens = path.map((q, i) => (i ? Math.hypot(q[0] - path[i - 1]![0], q[1] - path[i - 1]![1]) : 0));
+    const total = lens.reduce((a, b) => a + b, 0), want = hp.progress * total;
+    for (let i = 1; i < path.length; i++) {
+      const l = lens[i]!; if (acc + l <= want) { ctx.lineTo(path[i]![0], path[i]![1]); acc += l; }
+      else { const k = (want - acc) / l; ctx.lineTo(path[i - 1]![0] + (path[i]![0] - path[i - 1]![0]) * k, path[i - 1]![1] + (path[i]![1] - path[i - 1]![1]) * k); break; }
+    }
+    ctx.stroke(); ctx.restore();
+    hand(ctx, hp.x, hp.y, hp.down, hp.alpha);
+    if (flow.hintOn) {
+      ctx.fillStyle = '#fff'; ctx.strokeStyle = OUT; ctx.lineWidth = 7; ctx.font = 'bold 34px sans-serif'; ctx.textAlign = 'center';
+      ctx.strokeText(T(g.level.pista), W / 2, 220 + v.safeTop); ctx.fillText(T(g.level.pista), W / 2, 220 + v.safeTop);
+    }
+  }
+  // ayuda tras 2 derrotas: pista y CTA, sin obligar
+  if (flow.offerHelp && g.resultT > 0.5) {
+    const bh = Math.max(84, minPx);
+    const hint: Button = { id: 'hint', x: W / 2 - 190, y: 500, w: 380, h: bh };
+    const cta: Button = { id: 'cta', x: W / 2 - 190, y: 500 + bh + 24, w: 380, h: bh };
+    pill(ctx, hint, '#ff8a3d', T('pista'), 40); pill(ctx, cta, '#2ec4b6', T('jugarGratis'), 40, 1);
+    btns.push(hint, cta);
+  }
+  // descarga pequeña y persistente: abajo-izquierda, lejos del trazo y del cierre de la red (arriba-derecha)
+  if (flow.stage !== 'fin' && s !== 'dibujando') {
+    const sz = Math.max(minPx, 64), m = 14 * u;
+    const dl: Button = { id: 'download', x: m, y: H - m - sz, w: sz, h: sz };
+    ctx.save(); ctx.translate(dl.x + sz / 2, dl.y + sz / 2);
+    ctx.fillStyle = '#2ec4b6'; ctx.strokeStyle = OUT; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(0, 0, sz / 2, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = sz * 0.1; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(0, -sz * 0.22); ctx.lineTo(0, sz * 0.12); ctx.moveTo(-sz * 0.17, -sz * 0.03); ctx.lineTo(0, sz * 0.14); ctx.lineTo(sz * 0.17, -sz * 0.03);
+    ctx.moveTo(-sz * 0.2, sz * 0.24); ctx.lineTo(sz * 0.2, sz * 0.24); ctx.stroke(); ctx.restore();
+    btns.push(dl);
+  }
+  // pantalla final
+  if (flow.stage === 'fin') {
+    const a = Math.min(1, flow.endT / 0.4);
+    ctx.fillStyle = `rgba(14,8,50,${0.62 * a})`; ctx.fillRect(0, 0, W, H);
+    ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center';
+    // icono de la app
+    const ix = W / 2 - 120, iy = 190, isz = 240;
+    const gr = ctx.createLinearGradient(ix, iy, ix, iy + isz); gr.addColorStop(0, '#5a2a86'); gr.addColorStop(1, '#ff8a3d');
+    ctx.fillStyle = gr; ctx.strokeStyle = OUT; ctx.lineWidth = 10; ctx.beginPath(); ctx.roundRect(ix, iy, isz, isz, 56); ctx.fill(); ctx.stroke();
+    ctx.save(); ctx.beginPath(); ctx.roundRect(ix, iy, isz, isz, 56); ctx.clip();
+    ctx.drawImage(spr.personaje_feliz!, ix - 30, iy + 40, 300, 180); ctx.restore();
+    ctx.fillStyle = '#ffd93b'; ctx.strokeStyle = OUT; ctx.lineWidth = 12; ctx.lineJoin = 'round'; ctx.font = 'bold 96px sans-serif';
+    ctx.strokeText(T('titulo'), W / 2, 540); ctx.fillText(T('titulo'), W / 2, 540);
+    for (let i = 0; i < 3; i++) star(ctx, 180 + i * 180, 680 - (i === 1 ? 30 : 0), 62 * (1 + 0.08 * Math.sin(time * 4 + i)), i < flow.totalStars ? '#ffd93b' : '#4a3a7a');
+    const bh = Math.max(150, minPx);
+    const cta: Button = { id: 'cta', x: W / 2 - 250, y: 860, w: 500, h: bh };
+    pill(ctx, cta, '#2ec4b6', T('jugarGratis'), 60, 1);
+    btns.push(cta);
+    ctx.restore();
+  }
+  flow.buttons = btns;
 }
