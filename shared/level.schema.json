@@ -1,84 +1,48 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://buzzguard.local/level.schema.json",
-  "title": "Nivel de Buzz Guard",
-  "description": "Coordenadas en px del mundo lógico 720x1280, origen arriba-izquierda, y hacia abajo. 50 px = 1 m.",
+  "title": "Nivel de Gusano Neón",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "version", "duracion", "tinta", "personaje", "criaderos", "obstaculos", "peligros", "umbralesEstrellas", "trazoSolucion", "pista"],
+  "required": ["id", "version", "mapa", "meta", "opciones", "moviles", "estrellas", "par", "semilla"],
   "properties": {
     "id": { "type": "integer", "minimum": 1, "maximum": 20 },
     "version": { "type": "integer", "minimum": 1 },
-    "idea": { "type": "string", "minLength": 1, "description": "Única idea que introduce o combina el nivel." },
-    "duracion": { "type": "number", "exclusiveMinimum": 0, "description": "Segundos a sobrevivir tras soltar." },
-    "tinta": { "type": "number", "exclusiveMinimum": 0, "description": "Longitud total de trazo en px." },
-    "personaje": {
-      "type": "object", "additionalProperties": false, "required": ["x", "y"],
+    "mapa": { "type": "array", "minItems": 25, "maxItems": 25, "items": { "type": "string", "minLength": 15, "maxLength": 15, "pattern": "^[#.a-z]+$" }, "description": "# muro, . vacío, a-z portales (cada letra exactamente 2 veces)" },
+    "inicio": { "type": "object", "additionalProperties": false, "required": ["x", "y", "dir"], "properties": { "x": { "type": "integer" }, "y": { "type": "integer" }, "dir": { "enum": ["N", "E", "S", "W"] } } },
+    "meta": {
+      "type": "object", "additionalProperties": false, "required": ["tipo", "n"],
+      "properties": { "tipo": { "enum": ["comer", "longitud", "puntos", "sobrevivir"] }, "n": { "type": "integer", "minimum": 1 } }
+    },
+    "opciones": {
+      "type": "object", "additionalProperties": false,
       "properties": {
-        "x": { "type": "number" }, "y": { "type": "number" },
-        "ancho": { "type": "number", "exclusiveMinimum": 0, "default": 120 },
-        "alto": { "type": "number", "exclusiveMinimum": 0, "default": 70 }
+        "wrap": { "type": "boolean" },
+        "intervaloBaseMs": { "type": "integer", "minimum": 40 },
+        "intervaloMinMs": { "type": "integer", "minimum": 40 },
+        "aceleraCada": { "type": "integer", "minimum": 1 },
+        "aceleraMs": { "type": "integer", "minimum": 0 },
+        "comidas": { "type": "integer", "minimum": 1, "maximum": 4 },
+        "dorada": { "type": "number", "minimum": 0, "maximum": 1 },
+        "poder": { "type": "number", "minimum": 0, "maximum": 1 },
+        "poderes": { "type": "array", "items": { "enum": ["escudo", "iman", "lento"] }, "uniqueItems": true },
+        "veneno": { "type": "number", "minimum": 0, "maximum": 1 },
+        "ventanaCombo": { "type": "integer", "minimum": 1 },
+        "limiteTicks": { "type": "integer", "minimum": 0 }
       }
     },
-    "criaderos": {
-      "type": "array", "minItems": 1, "maxItems": 4,
+    "moviles": {
+      "type": "array", "maxItems": 6,
       "items": {
-        "type": "object", "additionalProperties": false, "required": ["x", "y", "cantidad", "intervalo"],
+        "type": "object", "additionalProperties": false, "required": ["ruta", "periodo", "modo"],
         "properties": {
-          "x": { "type": "number" }, "y": { "type": "number" },
-          "cantidad": { "type": "integer", "minimum": 1, "maximum": 40 },
-          "intervalo": { "type": "number", "exclusiveMinimum": 0, "description": "Segundos entre mosquitos sucesivos." },
-          "retraso": { "type": "number", "minimum": 0, "default": 0, "description": "Segundos extra sobre los 0.4 s globales." }
+          "ruta": { "type": "array", "minItems": 2, "items": { "type": "array", "prefixItems": [{ "type": "integer" }, { "type": "integer" }], "items": false, "minItems": 2, "maxItems": 2 } },
+          "periodo": { "type": "integer", "minimum": 1 },
+          "modo": { "enum": ["bucle", "vaiven"] }
         }
       }
     },
-    "obstaculos": {
-      "type": "array",
-      "items": {
-        "type": "object", "additionalProperties": false, "required": ["tipo", "x", "y", "ancho", "alto"],
-        "properties": {
-          "tipo": { "enum": ["plataforma", "bloque"] },
-          "x": { "type": "number" }, "y": { "type": "number" },
-          "ancho": { "type": "number", "exclusiveMinimum": 0 },
-          "alto": { "type": "number", "exclusiveMinimum": 0 },
-          "angulo": { "type": "number", "default": 0, "description": "Grados, horario." },
-          "movil": {
-            "type": "object", "additionalProperties": false, "required": ["eje", "amplitud", "periodo"],
-            "properties": {
-              "eje": { "enum": ["x", "y"] },
-              "amplitud": { "type": "number", "exclusiveMinimum": 0 },
-              "periodo": { "type": "number", "exclusiveMinimum": 0 },
-              "fase": { "type": "number", "default": 0 }
-            }
-          }
-        }
-      }
-    },
-    "peligros": {
-      "type": "array",
-      "items": {
-        "type": "object", "additionalProperties": false, "required": ["tipo", "x", "y", "ancho", "alto"],
-        "properties": {
-          "tipo": { "enum": ["agua", "fogata", "cactus"] },
-          "x": { "type": "number" }, "y": { "type": "number" },
-          "ancho": { "type": "number", "exclusiveMinimum": 0 },
-          "alto": { "type": "number", "exclusiveMinimum": 0 }
-        }
-      }
-    },
-    "umbralesEstrellas": {
-      "type": "object", "additionalProperties": false, "required": ["tres", "dos"],
-      "description": "Fracción máxima de tinta usada para 3 y 2 estrellas.",
-      "properties": {
-        "tres": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
-        "dos": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 }
-      }
-    },
-    "trazoSolucion": {
-      "type": "array", "minItems": 2,
-      "items": { "type": "array", "prefixItems": [{ "type": "number" }, { "type": "number" }], "items": false, "minItems": 2, "maxItems": 2 },
-      "description": "Polilínea [x,y] en px. Debe ganar con tolerancia de ±8 px."
-    },
-    "pista": { "type": "string", "minLength": 1, "description": "Clave de texto en shared/texts.json; la pista visual es trazoSolucion." }
+    "estrellas": { "type": "object", "additionalProperties": false, "required": ["por", "tres", "dos"], "properties": { "por": { "enum": ["ticks", "puntos"] }, "tres": { "type": "integer" }, "dos": { "type": "integer" } } },
+    "par": { "type": "integer", "minimum": 0, "description": "Ticks que tarda el bot de referencia en completar el nivel." },
+    "semilla": { "type": "integer" }
   }
 }
