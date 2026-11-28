@@ -21,3 +21,8 @@
 | 2026-11-27 | `subpasosMosquito`=2: cada paso fijo se divide en 2 subpasos de planck; línea y mosquitos con `bullet` (CCD) | Evitar atravesar la línea |
 | 2026-11-27 | `golpeFuerte` = 4.0 m/s | Con 2.5 una línea cayendo cerca del personaje perdía casi siempre; con 4.0 solo pierden las caídas violentas |
 | 2026-11-27 | Sacudida desactivable con `prefers-reduced-motion` (`Game.reduceMotion`); el ajuste visible llega con la UI | Accesibilidad |
+| 2026-11-27 | Arte 100 % original generado por código (SVG por plantilla en `assets-src/build.mjs`), sin recursos externos | Spec §6 |
+| 2026-11-27 | Sprites embebidos como cadenas SVG y rasterizados a canvas 2x al cargar | Un solo HTML autocontenido, peso mínimo |
+| 2026-11-27 | Mosquito dibujado a 1.3x del tamaño físico (cuerpo ≈ hitbox con alas) | «Mosquitos grandes y expresivos» |
+| 2026-11-27 | Botón de reintentar abajo (y=1060) y mosquitos se esfuman al ganar | No tapar al personaje feliz |
+| 2026-11-27 | Los toques tras ganar/perder se ignoran 350 ms | Evitar reinicios accidentales; el reinicio en sí tarda ~2 ms |

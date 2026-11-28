@@ -22,6 +22,8 @@ export class Simulation {
   result: Result | null = null;
   cause: Cause = null;
   minMosquitoDist = Infinity;
+  /** Distancia (px) del mosquito más cercano al personaje en este instante. */
+  nearest = Infinity;
   /** Golpes mosquito↔línea del último paso (para partículas); se vacía en cada step. */
   hits: HitEvent[] = [];
 
@@ -192,6 +194,7 @@ export class Simulation {
     const line = this.linePoints();
     const vmax = mc.velocidadMax, sepR = this.m(mc.separacion);
     const cp = this.char.body.getPosition();
+    this.nearest = Infinity;
     for (const t of this.mosq) {
       const b = t.body, pos = b.getPosition();
       const p = { x: pos.x * S, y: pos.y * S };
@@ -223,6 +226,7 @@ export class Simulation {
       if (sp > vmax) b.setLinearVelocity(new Vec2((v.x / sp) * vmax, (v.y / sp) * vmax));
       const dc = Math.hypot(pos.x - cp.x, pos.y - cp.y) * S;
       if (dc < this.minMosquitoDist) this.minMosquitoDist = dc;
+      if (dc < this.nearest) this.nearest = dc;
     }
   }
 
@@ -250,7 +254,7 @@ export class Simulation {
       char: { ...pose(this.char), w: this.level.personaje.ancho ?? 120, h: this.level.personaje.alto ?? 70 },
       obstacles: this.obst.map((o) => ({ ...pose(o.t), w: o.w, h: o.h })),
       line: lp ? this.lineLocal.map((l) => rot(lp, l)) : [],
-      mosquitoes: this.mosq.map((m) => ({ ...pose(m), squash: m.hit === undefined ? 0 : Math.max(0, 1 - (this.time - m.hit) / 0.15) })),
+      mosquitoes: this.mosq.map((m) => ({ ...pose(m), squash: m.hit === undefined ? 0 : Math.max(0, 1 - (this.time - m.hit) / 0.15), vx: m.body.getLinearVelocity().x })),
       pending: this.spawns.length,
     };
   }

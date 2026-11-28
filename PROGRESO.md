@@ -24,5 +24,14 @@
 - [x] 28 tests en verde
 - No hecho aún (fase 4): sonido de trazo, zumbido, vibración al ganar, confeti, estrellas una a una, zoom al perder, cuenta regresiva grande (necesitan arte/audio)
 
+## Fase 4 – Arte y audio: COMPLETA (verificación visual parcial)
+- [x] `assets-src/build.mjs` genera 8 SVG originales (`assets-src/svg/`) y `playable/src/art/sprites.ts`: personaje en 5 estados (dormido, alerta, asustado, feliz, picado con ronchas), mosquito grande con alas animadas por código, criadero
+- [x] Fondo nocturno (luna, palmeras, casa apagada, luces apagadas, patio) y peligros (agua, fogata, cactus) dibujados por código
+- [x] Audio Web Audio sintetizado (`audio.ts`): trazo, caída, golpes, zumbido que sube con la cercanía, cuenta, estrellas, victoria, derrota; el contexto nace en el primer toque; se suspende al ocultar la página
+- [x] Feedback: personaje respira/Zzz/tiembla, cuenta regresiva grande 3-2-1, confeti, estrellas una a una, vibración, zoom y sacudida al perder, botón grande de reintentar (guarda de 350 ms), safe area superior
+- [x] 33 tests en verde, `tsc` limpio, `vite build` OK (252 kB JS)
+- Visto en navegador: pantalla de espera, dibujo y simulación con mosquitos. NO se llegó a ver en pantalla la victoria/derrota ya reubicadas (el panel quedó oculto); cubierto por tests de lógica. Se revisará con Playwright en la fase 5.
+- Sin probar: sonido real a oído, vibración en dispositivo
+
 ## Cómo retomar
-`cd buzz_guard && npm install && npm --prefix playable install && npm test`. Siguiente: fase 4 (arte y audio).
+`cd buzz_guard && npm install && npm --prefix playable install && npm test`. Siguiente: fase 5 (playable completo, adaptadores por red, Playwright).

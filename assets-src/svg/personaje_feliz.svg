@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120" width="200" height="120">
+  <path d="M8 34 Q100 130 192 34 Q100 78 8 34 Z" fill="#ff8a3d" stroke="#20123a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M34 46 Q100 108 166 46" fill="none" stroke="#ffd23f" stroke-width="8" stroke-linecap="round"/>
+  <path d="M56 56 Q100 96 144 56" fill="none" stroke="#e63946" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="8" cy="34" r="7" fill="#8b5a2b" stroke="#20123a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="192" cy="34" r="7" fill="#8b5a2b" stroke="#20123a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <ellipse cx="112" cy="64" rx="44" ry="20" fill="#2ec4b6" stroke="#20123a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" transform="rotate(-4 112 64)"/>
+  <ellipse cx="158" cy="58" rx="22" ry="12" fill="#3a5bd9" stroke="#20123a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="182" cy="52" r="9" fill="#f4b183" stroke="#20123a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <ellipse cx="112" cy="66" rx="22" ry="9" fill="#f4b183" stroke="#20123a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="62" cy="56" r="25" fill="#f4b183" stroke="#20123a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M38 52 Q42 28 66 30 Q90 32 87 52 Q68 40 38 52 Z" fill="#3b2314" stroke="#20123a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="38" cy="58" r="5" fill="#f4b183" stroke="#20123a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M48 58 Q54 50 60 58 M66 58 Q72 50 78 58" fill="none" stroke="#20123a" stroke-width="4" stroke-linecap="round"/>
+    <path d="M50 66 Q63 82 76 66 Z" fill="#fff" stroke="#20123a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="46" cy="66" r="5" fill="#ff9aa2"/><circle cx="80" cy="66" r="5" fill="#ff9aa2"/>
+    <path d="M100 18 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3 Z" fill="#ffd23f" stroke="#20123a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M16 44 Q100 118 184 44 Q100 94 16 44 Z" fill="#ff6b35" stroke="#20123a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg>

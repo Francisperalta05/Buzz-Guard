@@ -1,12 +1,36 @@
 import { Game } from './game';
 import { draw, fit } from './render';
+import { loadSprites } from './art/loader';
+import { makeBackground } from './art/background';
+import { Sfx } from './audio';
+import { PHYSICS } from './core/headless';
+
+declare global { interface Window { __game: Game } }
 
 const canvas = document.getElementById('c') as HTMLCanvasElement;
 const ctx = canvas.getContext('2d')!;
 const game = new Game();
-let view = fit(canvas);
-declare global { interface Window { __game: Game } }
+const sfx = new Sfx();
 window.__game = game; // gancho para pruebas e2e
+
+const probe = document.getElementById('safe')!;
+const safeTop = () => parseFloat(getComputedStyle(probe).paddingTop) || 0;
+let view = fit(canvas, safeTop());
+
+game.onEvent = (e, n) => {
+  switch (e) {
+    case 'stroke-start': sfx.strokeStart(); break;
+    case 'stroke-end': sfx.strokeStop(); break;
+    case 'drop': sfx.drop(); break;
+    case 'hit': sfx.hit(); break;
+    case 'tick': sfx.tick(); break;
+    case 'tick-final': sfx.tick(true); break;
+    case 'star': sfx.star((n ?? 1) - 1); break;
+    case 'win': sfx.buzzStop(); sfx.win(); navigator.vibrate?.(40); break;
+    case 'lose': sfx.buzzStop(); sfx.lose(); navigator.vibrate?.([30, 40, 30]); break;
+    case 'retry': break;
+  }
+};
 
 let activePointer: number | null = null;
 const toWorld = (e: PointerEvent) => {
@@ -15,16 +39,17 @@ const toWorld = (e: PointerEvent) => {
 };
 
 canvas.addEventListener('pointerdown', (e) => {
-  if (activePointer !== null) return; // un solo puntero; ignora multitáctil
-  if (!e.isPrimary) return;
+  if (activePointer !== null || !e.isPrimary) return; // un solo puntero
   activePointer = e.pointerId;
   canvas.setPointerCapture(e.pointerId);
+  sfx.unlock(); // el audio nace con el primer toque
   game.pointerDown(toWorld(e));
 });
 canvas.addEventListener('pointermove', (e) => {
   if (e.pointerId !== activePointer) return;
   const evs = e.getCoalescedEvents?.() ?? [];
   for (const c of evs.length ? evs : [e]) game.pointerMove(toWorld(c));
+  sfx.strokeUpdate(game.inkLeft);
 });
 const end = (e: PointerEvent, cancel: boolean) => {
   if (e.pointerId !== activePointer) return;
@@ -35,15 +60,19 @@ canvas.addEventListener('pointerup', (e) => end(e, false));
 canvas.addEventListener('pointercancel', (e) => end(e, true));
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
-document.addEventListener('visibilitychange', () => { game.paused = document.hidden; last = performance.now(); });
-window.addEventListener('resize', () => { view = fit(canvas); });
-
 let last = performance.now();
+document.addEventListener('visibilitychange', () => { game.paused = document.hidden; sfx.setActive(!document.hidden); last = performance.now(); });
+window.addEventListener('resize', () => { view = fit(canvas, safeTop()); });
+
+const [sprites] = await Promise.all([loadSprites()]);
+const bg = makeBackground(PHYSICS.mundo.ancho, PHYSICS.mundo.alto);
+
 function frame(now: number) {
   const dt = (now - last) / 1000; last = now;
-  view = fit(canvas);
+  view = fit(canvas, safeTop());
   game.update(dt);
-  draw(ctx, canvas, view, game);
+  sfx.buzzUpdate(game.state.current === 'simulando' ? game.sim.nearest : Infinity);
+  draw(ctx, canvas, view, game, sprites, bg);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
