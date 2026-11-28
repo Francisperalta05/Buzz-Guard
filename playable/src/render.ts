@@ -20,6 +20,7 @@ export function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, v
   ctx.fillStyle = '#0b1030'; ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.setTransform(v.scale, 0, 0, v.scale, v.ox, v.oy);
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
+  if (g.shake > 0) ctx.translate(Math.sin(performance.now() / 20) * 8 * g.shake, Math.cos(performance.now() / 17) * 8 * g.shake);
   ctx.fillStyle = '#1c2250'; ctx.fillRect(0, 0, W, H);
 
   const snap = g.sim.snapshot(g.state.current === 'simulando' ? g.alpha : 0);
@@ -41,14 +42,20 @@ export function draw(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, v
   // línea
   const stroke = g.state.current === 'dibujando' ? g.stroke.points : snap.line;
   if (stroke.length > 1) {
-    ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = PHYSICS.linea.ancho; ctx.strokeStyle = '#ffd93b';
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = PHYSICS.linea.ancho; ctx.strokeStyle = '#ffd93b'; ctx.shadowColor = '#ffe066'; ctx.shadowBlur = 18;
     ctx.beginPath(); ctx.moveTo(stroke[0]!.x, stroke[0]!.y);
     for (const p of stroke) ctx.lineTo(p.x, p.y);
-    ctx.stroke();
+    ctx.stroke(); ctx.shadowBlur = 0;
   }
   // mosquitos
   ctx.fillStyle = '#222';
-  for (const m of snap.mosquitoes) { ctx.beginPath(); ctx.arc(m.x, m.y, PHYSICS.mosquito.radio, 0, 7); ctx.fill(); }
+  for (const m of snap.mosquitoes) {
+    const sq = m.squash; // squash al golpear la línea
+    ctx.beginPath(); ctx.ellipse(m.x, m.y, PHYSICS.mosquito.radio * (1 + 0.35 * sq), PHYSICS.mosquito.radio * (1 - 0.3 * sq), 0, 0, 7); ctx.fill();
+  }
+  ctx.fillStyle = '#ffe066';
+  for (const p of g.particles) { ctx.globalAlpha = Math.max(0, p.life / p.max); ctx.fillRect(p.x - 3, p.y - 3, 6, 6); }
+  ctx.globalAlpha = 1;
   ctx.restore();
 
   // HUD

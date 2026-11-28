@@ -17,5 +17,12 @@
 - [x] Verificado en navegador (dibujar, simular, ganar con 3 estrellas, reintento con toque, multitáctil, cancelación)
 - Pendiente de fase 3: ajustar sensación/física, probar 10 trazos distintos
 
+## Fase 3 – Diversión: COMPLETA (parte de código)
+- [x] 10 trazos distintos probados en el nivel 1 (2 ganan, 8 pierden por mosquito o golpe fuerte); fijados como tests de regresión
+- [x] `golpeFuerte` 2.5 → 4.0 m/s: con 2.5 casi cualquier línea que cae cerca del personaje era derrota inmediata
+- [x] Feedback: brillo en la línea, partículas y squash de mosquito al golpear la línea, sacudida al perder (respeta `prefers-reduced-motion`), barra de tinta amarilla→naranja→roja, cuenta de tiempo
+- [x] 28 tests en verde
+- No hecho aún (fase 4): sonido de trazo, zumbido, vibración al ganar, confeti, estrellas una a una, zoom al perder, cuenta regresiva grande (necesitan arte/audio)
+
 ## Cómo retomar
-`cd buzz_guard && npm install && npm --prefix playable install && npm test`. Siguiente: fase 3.
+`cd buzz_guard && npm install && npm --prefix playable install && npm test`. Siguiente: fase 4 (arte y audio).

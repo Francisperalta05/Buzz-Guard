@@ -34,7 +34,7 @@
     "recalculoMs": 200
   },
   "personaje": {
-    "golpeFuerte": 2.5
+    "golpeFuerte": 4.0
   },
   "estrellas": {
     "tres": 0.4,

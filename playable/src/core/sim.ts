@@ -8,7 +8,8 @@ export type Result = 'ganado' | 'perdido';
 export type Cause = 'mosquito' | 'golpe' | 'peligro' | 'caida' | null;
 
 interface Tag { kind: 'char' | 'mosq' | 'line' | 'obst' }
-interface Tracked { body: Body; px: number; py: number; pa: number }
+interface Tracked { body: Body; px: number; py: number; pa: number; hit?: number }
+export interface HitEvent { x: number; y: number }
 interface Spawn { t: number; x: number; y: number }
 
 const rad = (d: number) => (d * Math.PI) / 180;
@@ -21,6 +22,8 @@ export class Simulation {
   result: Result | null = null;
   cause: Cause = null;
   minMosquitoDist = Infinity;
+  /** Golpes mosquito↔línea del último paso (para partículas); se vacía en cada step. */
+  hits: HitEvent[] = [];
 
   private S: number;
   private world: World;
@@ -43,6 +46,13 @@ export class Simulation {
     this.world.on('begin-contact', (c) => {
       const a = (c.getFixtureA().getUserData() as Tag | null)?.kind, b = (c.getFixtureB().getUserData() as Tag | null)?.kind;
       if ((a === 'char' && b === 'mosq') || (a === 'mosq' && b === 'char')) this.lose('mosquito');
+      if ((a === 'line' && b === 'mosq') || (a === 'mosq' && b === 'line')) {
+        const mf = a === 'mosq' ? c.getFixtureA() : c.getFixtureB();
+        const p = mf.getBody().getPosition();
+        this.hits.push({ x: p.x * this.S, y: p.y * this.S });
+        const t = this.mosq.find((q) => q.body === mf.getBody());
+        if (t) t.hit = this.time;
+      }
     });
     this.world.on('post-solve', (c, imp) => {
       const a = (c.getFixtureA().getUserData() as Tag | null)?.kind, b = (c.getFixtureB().getUserData() as Tag | null)?.kind;
@@ -144,6 +154,7 @@ export class Simulation {
   /** Un paso fijo de cfg.paso.dt segundos. */
   step(): void {
     if (this.result) return;
+    this.hits = [];
     const dt = this.cfg.paso.dt;
     for (const t of [this.char, this.lineT, ...this.mosq, ...this.obst.map((o) => o.t)]) {
       if (!t) continue;
@@ -239,7 +250,7 @@ export class Simulation {
       char: { ...pose(this.char), w: this.level.personaje.ancho ?? 120, h: this.level.personaje.alto ?? 70 },
       obstacles: this.obst.map((o) => ({ ...pose(o.t), w: o.w, h: o.h })),
       line: lp ? this.lineLocal.map((l) => rot(lp, l)) : [],
-      mosquitoes: this.mosq.map((m) => pose(m)),
+      mosquitoes: this.mosq.map((m) => ({ ...pose(m), squash: m.hit === undefined ? 0 : Math.max(0, 1 - (this.time - m.hit) / 0.15) })),
       pending: this.spawns.length,
     };
   }

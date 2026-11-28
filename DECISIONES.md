@@ -19,3 +19,5 @@
 | 2026-11-27 | Los peligros no bloquean el trazo (solo personaje, obstáculos, criaderos y bordes) | Permite tapar agua/fuego con la línea |
 | 2026-11-27 | Campo de flujo con `Float64Array` | Con `Float32Array` el Dijkstra re-expandía nodos por redondeo y agotaba la memoria |
 | 2026-11-27 | `subpasosMosquito`=2: cada paso fijo se divide en 2 subpasos de planck; línea y mosquitos con `bullet` (CCD) | Evitar atravesar la línea |
+| 2026-11-27 | `golpeFuerte` = 4.0 m/s | Con 2.5 una línea cayendo cerca del personaje perdía casi siempre; con 4.0 solo pierden las caídas violentas |
+| 2026-11-27 | Sacudida desactivable con `prefers-reduced-motion` (`Game.reduceMotion`); el ajuste visible llega con la UI | Accesibilidad |

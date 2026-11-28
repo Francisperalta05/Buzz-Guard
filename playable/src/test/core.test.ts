@@ -124,3 +124,36 @@ describe('simulación nivel 1', () => {
     expect(performance.now() - t0).toBeLessThan(PHYSICS.reinicioMaxMs);
   });
 });
+
+describe('10 trazos distintos (calibración de la fase 3)', () => {
+  const T: [string, [number, number][], 'ganado' | 'perdido'][] = [
+    ['techo plano alto', [[250, 700], [470, 700]], 'perdido'],
+    ['techo plano bajo', [[260, 850], [460, 850]], 'perdido'],
+    ['tienda (solución)', [[200, 840], [360, 690], [520, 840]], 'ganado'],
+    ['pared izquierda', [[260, 800], [260, 940]], 'perdido'],
+    ['rampa', [[200, 780], [480, 880]], 'perdido'],
+    ['V invertida estrecha', [[310, 840], [360, 740], [410, 840]], 'perdido'],
+    ['arco ancho', [[150, 900], [250, 760], [360, 720], [470, 760], [570, 900]], 'ganado'],
+    ['cerca del criadero', [[150, 520], [300, 600]], 'perdido'],
+    ['garabato', [[300, 700], [420, 760], [300, 790], [430, 830], [300, 860]], 'perdido'],
+    ['línea larga diagonal', [[100, 500], [600, 800]], 'perdido'],
+  ];
+  for (const [name, t, expected] of T) {
+    it(`${name} → ${expected}`, () => expect(runLevel(L, t).result).toBe(expected));
+  }
+});
+
+describe('feedback', () => {
+  it('la simulación emite golpes mosquito↔línea (para partículas y squash)', () => {
+    const sim = new Simulation(L, PHYSICS);
+    const d = drawStroke(L, densify(L.trazoSolucion))!;
+    sim.launch(d.points);
+    let hits = 0, squash = 0;
+    for (let i = 0; i < 480 && !sim.result; i++) {
+      sim.step(); hits += sim.hits.length;
+      squash = Math.max(squash, ...sim.snapshot(0).mosquitoes.map((m) => m.squash));
+    }
+    expect(hits).toBeGreaterThan(0);
+    expect(squash).toBeGreaterThan(0);
+  });
+});
