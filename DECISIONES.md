@@ -17,3 +17,4 @@
 | 2026-11-28 | Flutter sin audio; el anuncio sí lo tiene | Alcance; queda como pendiente |
 | 2026-11-28 | Sin atribución de herramientas externas en commits ni PRs (petición del usuario) | Privacidad del autor |
 | 2026-11-27 | Objetivo de peso < 1 MB por build | Google puede limitar a 1 MB; ver `docs/redes.md` |
+| 2026-11-28 | Bundle ID / applicationId: `com.neonworm.snake` (Android e iOS), sin nombre personal. Permanente una vez publicado | Los stores rechazan `com.example` |

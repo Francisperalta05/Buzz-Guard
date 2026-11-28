@@ -1,4 +1,4 @@
-package com.example.neon_worm
+package com.neonworm.snake
 
 import io.flutter.embedding.android.FlutterActivity
 
