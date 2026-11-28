@@ -32,3 +32,9 @@
 | 2026-11-27 | TikTok: `config.json` con `playable_orientation: 0` | Valor PROVISIONAL, sin confirmar en documentación oficial |
 | 2026-11-27 | Horizontal: se mantiene el mundo 720×1280 centrado y escalado a la altura, con laterales de fondo oscurecido | Conserva mecánica y estado idénticos; cada banda vertical en móviles muy alargados es fondo |
 | 2026-11-27 | Botones táctiles ≥ 56 px CSS calculados con la escala real | Spec §6 (≥ 48 px) |
+| 2026-11-27 | Flutter: `package:material_ui` (Flutter 3.50 separó Material) y delegados `GlobalMaterialLocalizations.delegates` | Evita APIs deprecadas |
+| 2026-11-27 | Forge2D 0.15 es Box2D v3 por FFI (eventos de contacto/hit, no listeners): golpe fuerte = `approachSpeed` > 4 m/s | Diferencia real con planck |
+| 2026-11-27 | `GameSession` (reglas) separada de `BuzzGame` (Flame, solo render/entrada) y de Bloc (menús) | La simulación vive en Flame/Forge2D, no en Bloc |
+| 2026-11-27 | Flutter sin audio | Fuera del alcance mínimo del prompt para el juego; el audio del playable sí existe |
+| 2026-11-27 | Tinta por tramos: 3-7 = solución/0.38; 8-15 = 600 px; 16-19 = 360 px; 20 = 400 px | Más poca tinta a medida que avanzan los niveles |
+| 2026-11-27 | `l10n` generado excluido del análisis | El generador de Flutter aún usa delegados deprecados |

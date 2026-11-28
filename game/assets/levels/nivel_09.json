@@ -1,0 +1,82 @@
+{
+  "id": 9,
+  "idea": "Dos rampas en V: la línea resbala hacia el centro.",
+  "criaderos": [
+    {
+      "x": 110,
+      "y": 400,
+      "cantidad": 7,
+      "intervalo": 0.55
+    },
+    {
+      "x": 610,
+      "y": 400,
+      "cantidad": 7,
+      "intervalo": 0.55,
+      "retraso": 0.25
+    }
+  ],
+  "obstaculos": [
+    {
+      "tipo": "plataforma",
+      "x": 360,
+      "y": 960,
+      "ancho": 560,
+      "alto": 24,
+      "angulo": 0
+    },
+    {
+      "tipo": "plataforma",
+      "x": 190,
+      "y": 640,
+      "ancho": 190,
+      "alto": 20,
+      "angulo": -24
+    },
+    {
+      "tipo": "plataforma",
+      "x": 530,
+      "y": 640,
+      "ancho": 190,
+      "alto": 20,
+      "angulo": 24
+    }
+  ],
+  "peligros": [],
+  "pista": "pista.dosLados",
+  "version": 1,
+  "duracion": 8,
+  "tinta": 600,
+  "personaje": {
+    "x": 360,
+    "y": 912,
+    "ancho": 120,
+    "alto": 70
+  },
+  "umbralesEstrellas": {
+    "tres": 0.55,
+    "dos": 0.8
+  },
+  "trazoSolucion": [
+    [
+      260,
+      820
+    ],
+    [
+      290,
+      748
+    ],
+    [
+      360,
+      730
+    ],
+    [
+      430,
+      748
+    ],
+    [
+      460,
+      820
+    ]
+  ]
+}

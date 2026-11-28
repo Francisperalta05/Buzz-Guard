@@ -1,0 +1,74 @@
+{
+  "id": 11,
+  "idea": "Rampa y tablón estrecho combinados.",
+  "criaderos": [
+    {
+      "x": 110,
+      "y": 450,
+      "cantidad": 7,
+      "intervalo": 0.5
+    },
+    {
+      "x": 610,
+      "y": 450,
+      "cantidad": 7,
+      "intervalo": 0.5,
+      "retraso": 0.25
+    }
+  ],
+  "obstaculos": [
+    {
+      "tipo": "plataforma",
+      "x": 360,
+      "y": 960,
+      "ancho": 360,
+      "alto": 24,
+      "angulo": 0
+    },
+    {
+      "tipo": "plataforma",
+      "x": 150,
+      "y": 860,
+      "ancho": 180,
+      "alto": 20,
+      "angulo": -26
+    }
+  ],
+  "peligros": [],
+  "pista": "pista.dosLados",
+  "version": 1,
+  "duracion": 8,
+  "tinta": 600,
+  "personaje": {
+    "x": 360,
+    "y": 912,
+    "ancho": 120,
+    "alto": 70
+  },
+  "umbralesEstrellas": {
+    "tres": 0.55,
+    "dos": 0.8
+  },
+  "trazoSolucion": [
+    [
+      260,
+      820
+    ],
+    [
+      290,
+      748
+    ],
+    [
+      360,
+      730
+    ],
+    [
+      430,
+      748
+    ],
+    [
+      460,
+      820
+    ]
+  ]
+}

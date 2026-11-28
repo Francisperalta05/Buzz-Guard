@@ -42,5 +42,15 @@
 - [x] Capturas en `docs/capturas/` revisadas; corregido: la pantalla final dejaba ver «You did it!» debajo; la intro de 0.5 s tragaba el primer toque (ahora el anuncio es interactivo desde el primer frame)
 - No probado: validadores oficiales de cada red, dispositivos reales, rendimiento 60 fps en gama media (fase 7)
 
+## Fase 6 – Flutter y 20 niveles: COMPLETA
+- [x] Niveles 3-20 generados con buscador automático (`playable/scripts/level-defs.ts` + `zsolve.test.ts`) y validados: pierden sin dibujar y ganan con la solución ±8 px en **planck.js y Forge2D**; el nivel 10 se rehízo porque en Forge2D perdía por golpe fuerte
+- [x] `game/`: Flame + Forge2D (Box2D 3 nativo), Clean Architecture ligera por features, Bloc (progreso, ajustes, UI de partida), get_it, guardado versionado tolerante a datos corruptos, l10n es/en, `AdsService`/`AnalyticsService` vacíos con los 6 eventos
+- [x] Pantallas: splash, inicio, selector, juego, victoria, derrota, pausa, ajustes, privacidad (texto provisional)
+- [x] `flutter analyze` sin problemas, 74 tests en verde, APK debug (264 s) e iOS sin firma compilan; probado en simulador iPhone 16 Pro
+
+## Fase 7 – QA, rendimiento y documentación: COMPLETA
+- [x] CI en `.github/workflows/ci.yml` (lint, tests, builds, e2e, Flutter, APK, iOS sin firma) — **no ejecutado en GitHub todavía**
+- [x] README, `docs/fisica.md`, `docs/qa.md` con rendimiento y limitaciones
+
 ## Cómo retomar
-`cd buzz_guard && npm install && npm --prefix playable install && npm test`. Siguiente: fase 6 (Flutter y 20 niveles).
+`cd buzz_guard && npm install && npm --prefix playable install && npm test`. Todas las fases hechas. Pendientes en `docs/qa.md`.

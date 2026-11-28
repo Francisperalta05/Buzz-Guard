@@ -1,0 +1,66 @@
+{
+  "id": 10,
+  "idea": "La plataforma del personaje está inclinada.",
+  "criaderos": [
+    {
+      "x": 110,
+      "y": 430,
+      "cantidad": 7,
+      "intervalo": 0.55
+    },
+    {
+      "x": 610,
+      "y": 430,
+      "cantidad": 7,
+      "intervalo": 0.55,
+      "retraso": 0.25
+    }
+  ],
+  "obstaculos": [
+    {
+      "tipo": "plataforma",
+      "x": 360,
+      "y": 960,
+      "ancho": 560,
+      "alto": 24,
+      "angulo": 10
+    }
+  ],
+  "peligros": [],
+  "pista": "pista.dosLados",
+  "version": 1,
+  "duracion": 8,
+  "tinta": 600,
+  "personaje": {
+    "x": 360,
+    "y": 912,
+    "ancho": 120,
+    "alto": 70
+  },
+  "umbralesEstrellas": {
+    "tres": 0.55,
+    "dos": 0.8
+  },
+  "trazoSolucion": [
+    [
+      250,
+      880
+    ],
+    [
+      283,
+      808
+    ],
+    [
+      360,
+      790
+    ],
+    [
+      437,
+      808
+    ],
+    [
+      470,
+      880
+    ]
+  ]
+}

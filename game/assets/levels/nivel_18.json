@@ -1,0 +1,78 @@
+{
+  "id": 18,
+  "idea": "Una barra vertical sube y baja.",
+  "criaderos": [
+    {
+      "x": 110,
+      "y": 440,
+      "cantidad": 7,
+      "intervalo": 0.5
+    },
+    {
+      "x": 610,
+      "y": 440,
+      "cantidad": 7,
+      "intervalo": 0.5,
+      "retraso": 0.25
+    }
+  ],
+  "obstaculos": [
+    {
+      "tipo": "plataforma",
+      "x": 360,
+      "y": 960,
+      "ancho": 560,
+      "alto": 24,
+      "angulo": 0
+    },
+    {
+      "tipo": "bloque",
+      "x": 200,
+      "y": 700,
+      "ancho": 26,
+      "alto": 170,
+      "movil": {
+        "eje": "y",
+        "amplitud": 80,
+        "periodo": 3.5
+      }
+    }
+  ],
+  "peligros": [],
+  "pista": "pista.dosLados",
+  "version": 1,
+  "duracion": 8,
+  "tinta": 360,
+  "personaje": {
+    "x": 360,
+    "y": 912,
+    "ancho": 120,
+    "alto": 70
+  },
+  "umbralesEstrellas": {
+    "tres": 0.87,
+    "dos": 0.95
+  },
+  "trazoSolucion": [
+    [
+      260,
+      820
+    ],
+    [
+      290,
+      748
+    ],
+    [
+      360,
+      730
+    ],
+    [
+      430,
+      748
+    ],
+    [
+      460,
+      820
+    ]
+  ]
+}

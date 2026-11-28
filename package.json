@@ -6,7 +6,12 @@
     "validate:levels": "node tools/validate-levels.mjs",
     "test": "vitest run && npm --prefix playable test",
     "build": "npm --prefix playable run build && node tools/verify-builds.mjs",
-    "verify:builds": "node tools/verify-builds.mjs"
+    "verify:builds": "node tools/verify-builds.mjs",
+    "sync:game-assets": "node tools/sync-game-assets.mjs",
+    "lint": "npm --prefix playable run typecheck",
+    "e2e": "npm --prefix playable run e2e",
+    "test:flutter": "cd game && flutter test",
+    "test:all": "npm test && npm run test:flutter"
   },
   "devDependencies": {
     "ajv": "^8.20.0",

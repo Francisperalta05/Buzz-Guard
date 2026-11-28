@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  web:
+    name: Playable (lint, tests, build, e2e)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            playable/package-lock.json
+      - run: npm ci
+      - run: npm --prefix playable ci
+      - name: Lint (tipos estrictos)
+        run: npm run lint
+      - name: Niveles válidos
+        run: npm run validate:levels
+      - name: Tests
+        run: npm test
+      - name: Build de todas las redes + verificador
+        run: npm run build
+      - name: Playwright (Chrome del runner)
+        run: npm --prefix playable run e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playables
+          path: |
+            playable/dist/*.zip
+            playable/dist/*/index.html
+            docs/capturas/*.png
+
+  flutter:
+    name: Flutter (analyze, test, APK debug)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: game
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Sincronizar niveles
+        run: node ../tools/sync-game-assets.mjs
+        working-directory: game
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter gen-l10n
+      - run: flutter analyze
+      - run: flutter test
+      - run: flutter build apk --debug
+
+  ios:
+    name: iOS (compila sin firma)
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: game
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter gen-l10n
+      - run: flutter build ios --debug --no-codesign

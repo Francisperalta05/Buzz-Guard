@@ -1,0 +1,81 @@
+{
+  "id": 14,
+  "idea": "Cactus y agua rodean el tablón.",
+  "criaderos": [
+    {
+      "x": 110,
+      "y": 460,
+      "cantidad": 7,
+      "intervalo": 0.5
+    },
+    {
+      "x": 610,
+      "y": 460,
+      "cantidad": 7,
+      "intervalo": 0.5,
+      "retraso": 0.25
+    }
+  ],
+  "obstaculos": [
+    {
+      "tipo": "plataforma",
+      "x": 360,
+      "y": 960,
+      "ancho": 280,
+      "alto": 24,
+      "angulo": 0
+    }
+  ],
+  "peligros": [
+    {
+      "tipo": "cactus",
+      "x": 150,
+      "y": 1070,
+      "ancho": 110,
+      "alto": 120
+    },
+    {
+      "tipo": "cactus",
+      "x": 570,
+      "y": 1070,
+      "ancho": 110,
+      "alto": 120
+    }
+  ],
+  "pista": "pista.dosLados",
+  "version": 1,
+  "duracion": 8,
+  "tinta": 600,
+  "personaje": {
+    "x": 360,
+    "y": 912,
+    "ancho": 120,
+    "alto": 70
+  },
+  "umbralesEstrellas": {
+    "tres": 0.55,
+    "dos": 0.8
+  },
+  "trazoSolucion": [
+    [
+      260,
+      820
+    ],
+    [
+      290,
+      748
+    ],
+    [
+      360,
+      730
+    ],
+    [
+      430,
+      748
+    ],
+    [
+      460,
+      820
+    ]
+  ]
+}
