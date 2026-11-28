@@ -1,0 +1,13 @@
+{
+  "name": "buzz-guard-playable",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": { "planck": "^1.5.1" },
+  "devDependencies": { "typescript": "^7.0.2", "vite": "^8.4.0", "vitest": "^5.1.2" }
+}

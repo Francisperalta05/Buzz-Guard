@@ -1,0 +1,26 @@
+{
+  "es": {
+    "titulo": "Buzz Guard",
+    "jugarGratis": "Jugar gratis",
+    "reintentar": "Reintentar",
+    "pista": "Pista",
+    "siguiente": "Siguiente",
+    "ganaste": "¡Lo lograste!",
+    "perdiste": "¡Te picaron!",
+    "dibujaAqui": "Dibuja para protegerlo",
+    "pista.cubrir": "Cubre al personaje por arriba.",
+    "pista.dosLados": "Hay dos criaderos: protege ambos lados."
+  },
+  "en": {
+    "titulo": "Buzz Guard",
+    "jugarGratis": "Play for free",
+    "reintentar": "Retry",
+    "pista": "Hint",
+    "siguiente": "Next",
+    "ganaste": "You did it!",
+    "perdiste": "Bitten!",
+    "dibujaAqui": "Draw to protect him",
+    "pista.cubrir": "Cover the character from above.",
+    "pista.dosLados": "Two nests: protect both sides."
+  }
+}

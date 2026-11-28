@@ -1,0 +1,13 @@
+{
+  "name": "buzz-guard",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "validate:levels": "node tools/validate-levels.mjs",
+    "test": "vitest run && npm --prefix playable test"
+  },
+  "devDependencies": {
+    "ajv": "^8.20.0",
+    "vitest": "^5.1.2"
+  }
+}
