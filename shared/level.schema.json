@@ -4,8 +4,11 @@
   "type": "object",
   "additionalProperties": false,
   "required": ["id", "version", "mapa", "meta", "opciones", "moviles", "estrellas", "par", "semilla"],
+  "$defs": { "textos": { "type": "object", "additionalProperties": false, "properties": { "es": { "type": "string", "maxLength": 160 }, "en": { "type": "string", "maxLength": 160 } } } },
   "properties": {
-    "id": { "type": "integer", "minimum": 1, "maximum": 20 },
+    "id": { "type": "integer", "minimum": 1, "maximum": 200 },
+    "nombre": { "$ref": "#/$defs/textos" },
+    "idea": { "$ref": "#/$defs/textos" },
     "version": { "type": "integer", "minimum": 1 },
     "mapa": { "type": "array", "minItems": 25, "maxItems": 25, "items": { "type": "string", "minLength": 15, "maxLength": 15, "pattern": "^[#.a-z]+$" }, "description": "# muro, . vacío, a-z portales (cada letra exactamente 2 veces)" },
     "inicio": { "type": "object", "additionalProperties": false, "required": ["x", "y", "dir"], "properties": { "x": { "type": "integer" }, "y": { "type": "integer" }, "dir": { "enum": ["N", "E", "S", "W"] } } },

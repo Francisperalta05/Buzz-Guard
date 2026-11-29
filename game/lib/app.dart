@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'di.dart';
+import 'features/game/game_repository.dart';
 import 'features/menu/home_page.dart';
 import 'features/menu/splash_page.dart';
 import 'features/progress/progress_bloc.dart';
@@ -18,7 +19,7 @@ class NeonWormApp extends StatelessWidget {
     final repo = getIt<SaveRepository>();
     return MultiBlocProvider(
       providers: [
-        BlocProvider(create: (_) => ProgressBloc(repo)..add(const ProgressStarted())),
+        BlocProvider(create: (_) => ProgressBloc(repo, levelCount: () => getIt<GameRepository>().levelCount.value)..add(const ProgressStarted())),
         BlocProvider(create: (_) => SettingsBloc(repo)..add(const SettingsStarted())),
       ],
       child: BlocBuilder<SettingsBloc, SettingsState>(

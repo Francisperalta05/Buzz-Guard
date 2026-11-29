@@ -92,8 +92,8 @@ void main() {
       }
     });
     test('sanea tipos erróneos y rangos', () {
-      final r = SaveData.decode('{"v":1,"unlocked":999,"stars":{"3":9,"x":2,"50":1,"2":"a"},"bestClassic":-5,"bestWrap":"x","sound":"si","locale":"fr"}');
-      expect(r.unlocked, 20);
+      final r = SaveData.decode('{"v":1,"unlocked":999,"stars":{"3":9,"x":2,"250":1,"2":"a"},"bestClassic":-5,"bestWrap":"x","sound":"si","locale":"fr"}');
+      expect(r.unlocked, 200); // tope absoluto de niveles (maxLevels)
       expect(r.stars, {3: 3});
       expect((r.bestClassic, r.bestWrap), (0, 0));
       expect(r.sound, isTrue);

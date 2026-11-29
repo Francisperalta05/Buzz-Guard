@@ -41,3 +41,33 @@ xcrun altool --upload-app --type ios -f game/build/ios/ipa/*.ipa \
 Alternativa sin `.ipa`: `open game/build/ios/archive/Runner.xcarchive` → Distribute App → App Store Connect → Upload.
 
 Tras subir, el build tarda unos minutos en procesarse. Luego aparece en App Store Connect → versión 1.0 → Compilación → «+».
+
+## Niveles descargables (servidor privado)
+
+La app puede descargar niveles nuevos (21 en adelante) de tu servidor, sin publicar versión nueva. Los 20 primeros siguen empaquetados y sirven de respaldo si no hay red.
+
+**La dirección y la clave NO están en el repositorio.** Se inyectan al compilar (los valores están solo en `/home/ubuntu/juego-credenciales.txt` del servidor):
+
+```bash
+cd game
+flutter build appbundle --release \
+  --dart-define=LEVELS_BASE_URL=https://TU-DOMINIO/RUTA-SECRETA/api \
+  --dart-define=LEVELS_API_KEY=CLAVE-DE-LA-APP
+flutter build ipa --release --export-method app-store \
+  --dart-define=LEVELS_BASE_URL=https://TU-DOMINIO/RUTA-SECRETA/api \
+  --dart-define=LEVELS_API_KEY=CLAVE-DE-LA-APP
+```
+
+Sin `--dart-define` la descarga queda desactivada (la app funciona igual, solo con los 20 niveles).
+
+**Añadir niveles sin actualizar la app**
+1. Crea los JSON en `levels-remote/` (`nivel_21.json`, `nivel_22.json`…; carpeta ignorada por git). Mismo formato que `levels/`; opcionalmente `"nombre": {"es","en"}` e `"idea": {"es","en"}`.
+2. `node tools/make-remote-manifest.mjs` valida cada nivel, calcula el SHA-256 y genera `manifest.json`.
+3. Sube los archivos a `/srv/juego-niveles/api/` del servidor (el script imprime el comando).
+4. La app los baja la próxima vez que se abra. Los ids deben ser contiguos (21, 22, 23…).
+
+**Qué hace la app:** pide `manifest.json` con la cabecera `X-Game-Key`; descarga solo los niveles nuevos o cambiados; comprueba el SHA-256, el id y el tamaño del mapa; los guarda en caché local. Si algo falla (sin red, hash distinto, JSON roto) ignora ese nivel y sigue con lo que tiene.
+
+**Límites:** solo datos de niveles con las mecánicas existentes; una mecánica nueva exige versión nueva de la app. La clave viaja dentro de la app, así que evita el acceso casual pero no es infalible.
+
+**Antes de publicar esta versión:** la app pasa a conectarse a tu servidor (permiso `INTERNET` en Android). Actualiza la política de privacidad (web y texto dentro de la app) y las etiquetas de privacidad de ambas tiendas: el servidor recibe la IP del dispositivo.

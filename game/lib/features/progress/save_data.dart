@@ -1,7 +1,8 @@
 import 'dart:convert';
 
 const int saveVersion = 1;
-const int totalLevels = 20;
+const int bundledLevels = 20; // niveles empaquetados en la app
+const int maxLevels = 200; // tope absoluto, también para sanear lo guardado
 
 /// Datos guardados (versionados). Siempre válidos: lo corrupto se sanea o se descarta.
 class SaveData {
@@ -47,12 +48,12 @@ class SaveData {
       if (rawStars is Map) {
         rawStars.forEach((k, val) {
           final id = int.tryParse('$k');
-          if (id != null && id >= 1 && id <= totalLevels && val is int && val >= 1) stars[id] = val.clamp(1, 3);
+          if (id != null && id >= 1 && id <= maxLevels && val is int && val >= 1) stars[id] = val.clamp(1, 3);
         });
       }
-      var unlocked = j['unlocked'] is int ? (j['unlocked'] as int).clamp(1, totalLevels) : 1;
+      var unlocked = j['unlocked'] is int ? (j['unlocked'] as int).clamp(1, maxLevels) : 1;
       for (final id in stars.keys) {
-        if (id + 1 > unlocked && id + 1 <= totalLevels) unlocked = id + 1;
+        if (id + 1 > unlocked && id + 1 <= maxLevels) unlocked = id + 1;
       }
       int score(Object? x) => x is int && x > 0 ? x : 0;
       final loc = j['locale'];

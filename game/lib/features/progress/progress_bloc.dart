@@ -43,14 +43,16 @@ class ProgressState extends Equatable {
 }
 
 class ProgressBloc extends Bloc<ProgressEvent, ProgressState> {
-  ProgressBloc(this._repo) : super(const ProgressState()) {
+  ProgressBloc(this._repo, {int Function()? levelCount})
+      : _levelCount = levelCount ?? (() => bundledLevels),
+        super(const ProgressState()) {
     on<ProgressStarted>((e, emit) async => emit(ProgressState.from(await _repo.load())));
     on<LevelCompleted>((e, emit) async {
       final d = await _repo.update((s) {
         final stars = Map<int, int>.of(s.stars);
         final best = e.stars.clamp(1, 3);
         if (best > (stars[e.id] ?? 0)) stars[e.id] = best;
-        final unlocked = e.id + 1 > s.unlocked && e.id + 1 <= totalLevels ? e.id + 1 : s.unlocked;
+        final unlocked = e.id + 1 > s.unlocked && e.id + 1 <= _levelCount() ? e.id + 1 : s.unlocked;
         return s.copyWith(stars: stars, unlocked: unlocked);
       });
       emit(ProgressState.from(d));
@@ -67,4 +69,5 @@ class ProgressBloc extends Bloc<ProgressEvent, ProgressState> {
     });
   }
   final SaveRepository _repo;
+  final int Function() _levelCount;
 }

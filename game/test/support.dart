@@ -49,7 +49,7 @@ class MemoryStorage implements SaveStorage {
   }
 }
 
-class FileGameRepository implements GameRepository {
+class FileGameRepository extends GameRepository {
   FileGameRepository() : _rules = loadRules(), _levels = loadLevels();
   final Rules _rules;
   final List<Level> _levels;

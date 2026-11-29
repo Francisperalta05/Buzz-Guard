@@ -15,4 +15,5 @@ Future<void> setupDi({SaveStorage? storage, GameRepository? games, AnalyticsServ
     ..registerSingleton<AnalyticsService>(analytics ?? NoopAnalyticsService())
     ..registerSingleton<GameRepository>(games ?? AssetGameRepository())
     ..registerSingleton<SaveRepository>(SaveRepository(storage ?? PrefsSaveStorage()));
+  await getIt<GameRepository>().init();
 }

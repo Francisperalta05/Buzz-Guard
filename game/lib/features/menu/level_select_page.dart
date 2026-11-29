@@ -2,9 +2,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../di.dart';
 import '../game/game_page.dart';
+import '../game/game_repository.dart';
 import '../progress/progress_bloc.dart';
-import '../progress/save_data.dart';
 import 'widgets.dart';
 
 class LevelSelectPage extends StatelessWidget {
@@ -17,14 +18,17 @@ class LevelSelectPage extends StatelessWidget {
         child: Column(children: [
           PageHeader(title: l.levels, backLabel: l.back),
           Expanded(
-            child: BlocBuilder<ProgressBloc, ProgressState>(
-              builder: (context, p) => GridView.count(
-                padding: const EdgeInsets.all(16),
-                crossAxisCount: 2,
-                childAspectRatio: 1.9,
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-                children: [for (var id = 1; id <= totalLevels; id++) _LevelTile(id: id, stars: p.starsFor(id), unlocked: p.isUnlocked(id))],
+            child: ValueListenableBuilder<int>(
+              valueListenable: getIt<GameRepository>().levelCount,
+              builder: (context, count, _) => BlocBuilder<ProgressBloc, ProgressState>(
+                builder: (context, p) => GridView.count(
+                  padding: const EdgeInsets.all(16),
+                  crossAxisCount: 2,
+                  childAspectRatio: 1.9,
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 12,
+                  children: [for (var id = 1; id <= count; id++) _LevelTile(id: id, stars: p.starsFor(id), unlocked: p.isUnlocked(id))],
+                ),
               ),
             ),
           ),

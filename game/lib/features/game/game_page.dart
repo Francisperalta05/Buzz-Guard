@@ -32,8 +32,20 @@ class EndlessMode extends GameMode {
   final bool wrap;
 }
 
-String levelName(AppLocalizations l, int id) => _byId(id, [l.lvl1Name, l.lvl2Name, l.lvl3Name, l.lvl4Name, l.lvl5Name, l.lvl6Name, l.lvl7Name, l.lvl8Name, l.lvl9Name, l.lvl10Name, l.lvl11Name, l.lvl12Name, l.lvl13Name, l.lvl14Name, l.lvl15Name, l.lvl16Name, l.lvl17Name, l.lvl18Name, l.lvl19Name, l.lvl20Name]);
-String levelIdea(AppLocalizations l, int id) => _byId(id, [l.lvl1Idea, l.lvl2Idea, l.lvl3Idea, l.lvl4Idea, l.lvl5Idea, l.lvl6Idea, l.lvl7Idea, l.lvl8Idea, l.lvl9Idea, l.lvl10Idea, l.lvl11Idea, l.lvl12Idea, l.lvl13Idea, l.lvl14Idea, l.lvl15Idea, l.lvl16Idea, l.lvl17Idea, l.lvl18Idea, l.lvl19Idea, l.lvl20Idea]);
+String levelName(AppLocalizations l, int id) {
+  final remote = getIt<GameRepository>().remoteName(id, l.localeName);
+  if (remote != null) return remote;
+  if (id > bundledLevels) return l.level(id);
+  return _byId(id, [l.lvl1Name, l.lvl2Name, l.lvl3Name, l.lvl4Name, l.lvl5Name, l.lvl6Name, l.lvl7Name, l.lvl8Name, l.lvl9Name, l.lvl10Name, l.lvl11Name, l.lvl12Name, l.lvl13Name, l.lvl14Name, l.lvl15Name, l.lvl16Name, l.lvl17Name, l.lvl18Name, l.lvl19Name, l.lvl20Name]);
+}
+
+String levelIdea(AppLocalizations l, int id) {
+  final remote = getIt<GameRepository>().remoteIdea(id, l.localeName);
+  if (remote != null) return remote;
+  if (id > bundledLevels) return '';
+  return _byId(id, [l.lvl1Idea, l.lvl2Idea, l.lvl3Idea, l.lvl4Idea, l.lvl5Idea, l.lvl6Idea, l.lvl7Idea, l.lvl8Idea, l.lvl9Idea, l.lvl10Idea, l.lvl11Idea, l.lvl12Idea, l.lvl13Idea, l.lvl14Idea, l.lvl15Idea, l.lvl16Idea, l.lvl17Idea, l.lvl18Idea, l.lvl19Idea, l.lvl20Idea]);
+}
+
 String _byId(int id, List<String> all) => all[(id - 1).clamp(0, all.length - 1)];
 
 class GamePage extends StatefulWidget {
@@ -120,7 +132,7 @@ class _GamePageState extends State<GamePage> {
 
   void _next() {
     final m = _mode;
-    if (m is! AdventureMode || m.levelId >= totalLevels) { Navigator.of(context).pop(); return; }
+    if (m is! AdventureMode || m.levelId >= getIt<GameRepository>().levelCount.value) { Navigator.of(context).pop(); return; }
     _mode = AdventureMode(m.levelId + 1);
     setState(() => _game = null);
     _load();
@@ -165,7 +177,7 @@ class _GamePageState extends State<GamePage> {
                       ]);
                     case GamePhase.won:
                       return _Panel(title: l.won, stars: st.stars, subtitle: '${l.score}: ${st.score}', children: [
-                        _Btn(label: (m is AdventureMode && m.levelId < totalLevels) ? l.next : l.home, icon: Icons.arrow_forward, onTap: _next),
+                        _Btn(label: (m is AdventureMode && m.levelId < getIt<GameRepository>().levelCount.value) ? l.next : l.home, icon: Icons.arrow_forward, onTap: _next),
                         _Btn(label: l.retry, icon: Icons.refresh, onTap: _retry),
                       ]);
                     case GamePhase.lost:

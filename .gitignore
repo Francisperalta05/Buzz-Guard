@@ -4,3 +4,6 @@ dist/
 *.log
 test-results/
 playwright-report/
+
+# Niveles privados que se sirven desde tu servidor (no deben ir al repositorio público)
+levels-remote/
