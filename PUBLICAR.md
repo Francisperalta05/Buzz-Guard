@@ -60,6 +60,12 @@ flutter build ipa --release --export-method app-store \
 
 Sin `--dart-define` la descarga queda desactivada (la app funciona igual, solo con los 20 niveles).
 
+**Crear un nivel nuevo**
+1. `node tools/new-remote-level.mjs 21` crea `levels-remote/nivel_21.json` con un mapa vacío (25 filas × 15 columnas: `#` muro, `.` libre, letras `a`-`z` = portales por pares; la zona de salida x 6-8, y 15-21 debe quedar libre).
+2. Edita el mapa, `meta` (`comer`, `longitud`, `puntos`, `sobrevivir`), `opciones`, `moviles` y los textos `nombre`/`idea`.
+3. `npm run levels:remote` hace que el bot juegue el nivel y calcule `par` y `estrellas`; si no lo puede ganar, lo dice.
+4. Publícalo desde el panel (https://truefondo.com/neonworm/: pega el JSON y pulsa Publicar) o con el método de abajo.
+
 **Añadir niveles sin actualizar la app**
 1. Crea los JSON en `levels-remote/` (`nivel_21.json`, `nivel_22.json`…; carpeta ignorada por git). Mismo formato que `levels/`; opcionalmente `"nombre": {"es","en"}` e `"idea": {"es","en"}`.
 2. `node tools/make-remote-manifest.mjs` valida cada nivel, calcula el SHA-256 y genera `manifest.json`.
