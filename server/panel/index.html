@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Panel de niveles</title>
+<style>
+  :root{--bg:#07041a;--card:#161233;--line:#3a2f73;--fg:#eef;--mut:#a9a6c8;--acc:#3dffa6;--bad:#ff6b8b;--warn:#ffd93d}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  main{max-width:900px;margin:0 auto;padding:24px 16px 64px}
+  h1{color:#ffd93d;margin:.2em 0}h2{color:var(--acc);margin:1.6em 0 .5em;font-size:1.1rem}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+  table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+  th{color:var(--mut);font-weight:600;font-size:.85rem}
+  code{color:var(--mut);font-size:.8rem}
+  button{padding:9px 14px;border:0;border-radius:999px;background:var(--acc);color:#07041a;font-weight:700;cursor:pointer;margin-right:6px}
+  button.sec{background:transparent;color:var(--fg);border:1px solid var(--line)}
+  button.del{background:var(--bad)}
+  button:disabled{opacity:.5;cursor:default}
+  textarea,input{width:100%;background:#0d0a26;color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px;font:13px ui-monospace,Menlo,monospace}
+  textarea{min-height:260px;resize:vertical}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+  label{font-size:.85rem;color:var(--mut)}
+  #log{white-space:pre-wrap;font:13px ui-monospace,Menlo,monospace;margin-top:10px}
+  .ok{color:var(--acc)}.err{color:var(--bad)}.warn{color:var(--warn)}
+  @media(max-width:600px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Panel de niveles</h1>
+  <p style="color:var(--mut)">Publica, reemplaza o borra niveles descargables (21 en adelante). Los niveles 1-20 vienen dentro de la app.</p>
+
+  <h2>Niveles publicados</h2>
+  <div class="card">
+    <table><thead><tr><th>Id</th><th>Nombre</th><th>SHA-256</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+    <p id="empty" style="color:var(--mut);display:none">Todavía no hay niveles descargables.</p>
+    <button class="sec" id="reload">Recargar</button>
+  </div>
+
+  <h2>Publicar o reemplazar un nivel</h2>
+  <div class="card">
+    <label for="json">JSON del nivel (mismo formato que <code>levels/nivel_NN.json</code>; el id debe ser 21 o más)</label>
+    <textarea id="json" spellcheck="false" placeholder='{"id":21,"version":1,"mapa":[...],...}'></textarea>
+    <div class="grid">
+      <div><label for="nes">Nombre (es)</label><input id="nes" maxlength="40"></div>
+      <div><label for="nen">Nombre (en)</label><input id="nen" maxlength="40"></div>
+      <div><label for="ies">Idea (es)</label><input id="ies" maxlength="160"></div>
+      <div><label for="ien">Idea (en)</label><input id="ien" maxlength="160"></div>
+    </div>
+    <button id="validate" class="sec">Validar</button>
+    <button id="publish">Publicar</button>
+    <div id="log"></div>
+  </div>
+</main>
+<script>
+// <logic>
+const COLS = 15, ROWS = 25, MAX_ID = 200, BUNDLED = 20, MAX_BYTES = 64 * 1024;
+const RULES = { largoInicial: 3, inicio: { x: 7, y: 18, dir: 'N' } };
+const VEC = { N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0] };
+
+async function sha256Hex(text) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+const isInt = (v) => Number.isInteger(v);
+
+/** Reglas del juego comprobables sin el bot. Devuelve la lista de errores ([] = válido). */
+function validateLevel(j) {
+  const errs = [];
+  if (!j || typeof j !== 'object' || Array.isArray(j)) return ['el JSON debe ser un objeto'];
+  for (const k of ['id', 'version', 'mapa', 'meta', 'opciones', 'moviles', 'estrellas', 'par', 'semilla']) if (!(k in j)) errs.push(`falta el campo "${k}"`);
+  if (errs.length) return errs;
+  if (!isInt(j.id) || j.id <= BUNDLED || j.id > MAX_ID) errs.push(`id debe ser un entero entre ${BUNDLED + 1} y ${MAX_ID}`);
+  if (!Array.isArray(j.mapa) || j.mapa.length !== ROWS || j.mapa.some((r) => typeof r !== 'string' || r.length !== COLS || !/^[#.a-z]+$/.test(r))) {
+    errs.push(`mapa: ${ROWS} filas de ${COLS} caracteres (# . a-z)`);
+    return errs;
+  }
+  const meta = j.meta;
+  if (!meta || !['comer', 'longitud', 'puntos', 'sobrevivir'].includes(meta.tipo) || !isInt(meta.n) || meta.n < 1) errs.push('meta inválida');
+  if (!isInt(j.par) || j.par <= 0) errs.push('par debe ser > 0 (lo calcula el bot: BUILD_LEVELS=1)');
+  const st = j.estrellas;
+  if (!st || !['ticks', 'puntos'].includes(st.por) || !isInt(st.tres) || !isInt(st.dos) || st.tres <= 0) errs.push('estrellas inválidas (el bot calcula los umbrales)');
+  else if (st.por === 'ticks' && st.tres >= st.dos) errs.push('umbrales de estrellas invertidos');
+  if (!isInt(j.semilla)) errs.push('semilla debe ser entera');
+  if (!Array.isArray(j.moviles) || j.moviles.length > 6) errs.push('moviles: lista de hasta 6');
+  const ini = j.inicio ?? RULES.inicio;
+  if (!VEC[ini.dir] || !isInt(ini.x) || !isInt(ini.y)) { errs.push('inicio inválido'); return errs; }
+  const wall = (x, y) => j.mapa[y][x] === '#';
+  const letters = {};
+  j.mapa.forEach((r, y) => [...r].forEach((c, x) => { if (c >= 'a' && c <= 'z') (letters[c] ??= []).push([x, y]); }));
+  for (const [c, cells] of Object.entries(letters)) if (cells.length !== 2) errs.push(`portal '${c}' aparece ${cells.length} veces (deben ser 2)`);
+  const portal = new Map();
+  for (const cells of Object.values(letters)) if (cells.length === 2) { portal.set(cells[0].join(), cells[1]); portal.set(cells[1].join(), cells[0]); }
+  const [dx0, dy0] = VEC[ini.dir];
+  for (let i = 0; i < RULES.largoInicial; i++) {
+    const x = ini.x - dx0 * i, y = ini.y - dy0 * i;
+    if (x < 0 || y < 0 || x >= COLS || y >= ROWS || j.mapa[y][x] !== '.') errs.push(`la salida (${x},${y}) no está libre`);
+  }
+  (j.moviles || []).forEach((m, i) => {
+    if (!m || !Array.isArray(m.ruta) || m.ruta.length < 2 || !isInt(m.periodo) || m.periodo < 1 || !['bucle', 'vaiven'].includes(m.modo)) { errs.push(`móvil ${i}: formato inválido`); return; }
+    for (const p of m.ruta) {
+      if (!Array.isArray(p) || !isInt(p[0]) || !isInt(p[1]) || p[0] < 0 || p[1] < 0 || p[0] >= COLS || p[1] >= ROWS) errs.push(`móvil ${i}: punto fuera del mapa`);
+      else if (wall(p[0], p[1])) errs.push(`móvil ${i}: punto (${p[0]},${p[1]}) sobre un muro`);
+    }
+    for (let k = 1; k < m.ruta.length; k++) if (m.ruta[k][0] !== m.ruta[k - 1][0] && m.ruta[k][1] !== m.ruta[k - 1][1]) errs.push(`móvil ${i}: tramo no ortogonal`);
+  });
+  if (errs.length) return errs;
+  // alcance: todas las celdas libres deben ser alcanzables desde la salida (con wrap y portales)
+  const wrap = !!(j.opciones && j.opciones.wrap);
+  const seen = new Set([ini.x + ',' + ini.y]), q = [[ini.x, ini.y]];
+  for (let h = 0; h < q.length; h++) {
+    const [cx, cy] = q[h];
+    for (const [dx, dy] of Object.values(VEC)) {
+      let nx = cx + dx, ny = cy + dy;
+      if (nx < 0 || ny < 0 || nx >= COLS || ny >= ROWS) { if (!wrap) continue; nx = (nx + COLS) % COLS; ny = (ny + ROWS) % ROWS; }
+      if (wall(nx, ny)) continue;
+      const p = portal.get(nx + ',' + ny); if (p) { nx = p[0]; ny = p[1]; }
+      const k = nx + ',' + ny; if (seen.has(k)) continue; seen.add(k); q.push([nx, ny]);
+    }
+  }
+  let unreachable = 0;
+  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (!wall(x, y) && !letters[j.mapa[y][x]] && !seen.has(x + ',' + y)) unreachable++;
+  if (unreachable) errs.push(`${unreachable} celdas libres inalcanzables`);
+  return errs;
+}
+
+const fileName = (id) => `nivel_${String(id).padStart(2, '0')}.json`;
+
+function cleanText(s, max) { return String(s ?? '').trim().slice(0, max); }
+
+/** Entrada del manifest para un nivel ya serializado. */
+function manifestEntry(id, sha, names, ideas) {
+  const e = { id, file: fileName(id), sha256: sha };
+  const n = {}, i = {};
+  for (const l of ['es', 'en']) { if (cleanText(names[l], 40)) n[l] = cleanText(names[l], 40); if (cleanText(ideas[l], 160)) i[l] = cleanText(ideas[l], 160); }
+  if (Object.keys(n).length) e.name = n;
+  if (Object.keys(i).length) e.idea = i;
+  return e;
+}
+
+/** Inserta/reemplaza una entrada. Exige ids contiguos desde 21. Devuelve {manifest} o {error}. */
+function withEntry(manifest, entry) {
+  const levels = manifest.levels.filter((l) => l.id !== entry.id);
+  const maxId = levels.reduce((m, l) => Math.max(m, l.id), BUNDLED);
+  if (entry.id > maxId + 1) return { error: `el id ${entry.id} deja un hueco: el siguiente disponible es ${maxId + 1}` };
+  levels.push(entry);
+  levels.sort((a, b) => a.id - b.id);
+  return { manifest: { version: 1, levels } };
+}
+
+function withoutLevel(manifest, id) {
+  const maxId = manifest.levels.reduce((m, l) => Math.max(m, l.id), 0);
+  if (id !== maxId) return { error: 'solo se puede borrar el último nivel (los ids deben ser contiguos)' };
+  return { manifest: { version: 1, levels: manifest.levels.filter((l) => l.id !== id) } };
+}
+// </logic>
+
+if (typeof document !== 'undefined') {
+  const API = new URL('../admin-api/', location.href);
+  const $ = (id) => document.getElementById(id);
+  let manifest = { version: 1, levels: [] };
+  const log = (msg, cls = '') => { const d = document.createElement('div'); d.className = cls; d.textContent = msg; $('log').appendChild(d); };
+  const clearLog = () => { $('log').textContent = ''; };
+
+  async function req(method, file, body) {
+    const r = await fetch(new URL(file, API), { method, body, cache: 'no-store', headers: body ? { 'Content-Type': 'application/json' } : {} });
+    if (!r.ok && !(method === 'DELETE' && r.status === 404)) throw new Error(`${method} ${file} → HTTP ${r.status}`);
+    return r;
+  }
+
+  async function load() {
+    try {
+      const r = await req('GET', 'manifest.json');
+      const m = await r.json();
+      manifest = m && Array.isArray(m.levels) ? { version: 1, levels: m.levels } : { version: 1, levels: [] };
+    } catch (e) { log('No se pudo leer el manifest: ' + e.message, 'err'); }
+    const tb = $('rows'); tb.textContent = '';
+    $('empty').style.display = manifest.levels.length ? 'none' : 'block';
+    const maxId = manifest.levels.reduce((m, l) => Math.max(m, l.id), 0);
+    for (const l of manifest.levels) {
+      const tr = document.createElement('tr');
+      const cell = (t) => { const td = document.createElement('td'); td.textContent = t; tr.appendChild(td); return td; };
+      cell(l.id); cell((l.name && (l.name.es || l.name.en)) || '—'); const c = cell(l.sha256.slice(0, 12) + '…'); c.style.fontFamily = 'monospace';
+      const act = document.createElement('td');
+      const view = document.createElement('button'); view.className = 'sec'; view.textContent = 'Editar';
+      view.onclick = async () => {
+        try {
+          const j = await (await req('GET', l.file)).json();
+          $('json').value = JSON.stringify(j, null, 2);
+          $('nes').value = (l.name && l.name.es) || ''; $('nen').value = (l.name && l.name.en) || '';
+          $('ies').value = (l.idea && l.idea.es) || ''; $('ien').value = (l.idea && l.idea.en) || '';
+          window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        } catch (e) { clearLog(); log(e.message, 'err'); }
+      };
+      act.appendChild(view);
+      if (l.id === maxId) {
+        const del = document.createElement('button'); del.className = 'del'; del.textContent = 'Borrar';
+        del.onclick = () => remove(l.id);
+        act.appendChild(del);
+      }
+      tr.appendChild(act); tb.appendChild(tr);
+    }
+  }
+
+  function parseInput() {
+    let j;
+    try { j = JSON.parse($('json').value); } catch (e) { return { errs: ['JSON inválido: ' + e.message] }; }
+    if (j && typeof j === 'object') {
+      const names = { es: $('nes').value, en: $('nen').value }, ideas = { es: $('ies').value, en: $('ien').value };
+      const n = {}, i = {};
+      for (const l of ['es', 'en']) { if (cleanText(names[l], 40)) n[l] = cleanText(names[l], 40); if (cleanText(ideas[l], 160)) i[l] = cleanText(ideas[l], 160); }
+      if (Object.keys(n).length) j.nombre = n; else delete j.nombre;
+      if (Object.keys(i).length) j.idea = i; else delete j.idea;
+    }
+    return { j, errs: validateLevel(j) };
+  }
+
+  $('validate').onclick = () => {
+    clearLog();
+    const { errs } = parseInput();
+    if (errs.length) errs.forEach((e) => log('✗ ' + e, 'err')); else log('✓ El nivel es válido.', 'ok');
+  };
+
+  $('publish').onclick = async () => {
+    clearLog();
+    const { j, errs } = parseInput();
+    if (errs.length) { errs.forEach((e) => log('✗ ' + e, 'err')); return; }
+    const exists = manifest.levels.some((l) => l.id === j.id);
+    if (exists && !confirm(`El nivel ${j.id} ya existe. ¿Reemplazarlo?`)) return;
+    const body = JSON.stringify(j);
+    if (new TextEncoder().encode(body).length > MAX_BYTES) { log('✗ El nivel pesa más de 64 KB.', 'err'); return; }
+    const sha = await sha256Hex(body);
+    const entry = manifestEntry(j.id, sha, { es: $('nes').value, en: $('nen').value }, { es: $('ies').value, en: $('ien').value });
+    const res = withEntry(manifest, entry);
+    if (res.error) { log('✗ ' + res.error, 'err'); return; }
+    $('publish').disabled = true;
+    try {
+      await req('PUT', fileName(j.id), body);
+      await req('PUT', 'manifest.json', JSON.stringify(res.manifest));
+      log(`✓ Nivel ${j.id} publicado. La app lo descargará la próxima vez que se abra.`, 'ok');
+      await load();
+    } catch (e) { log('✗ ' + e.message, 'err'); } finally { $('publish').disabled = false; }
+  };
+
+  async function remove(id) {
+    clearLog();
+    if (!confirm(`¿Borrar el nivel ${id}? Los jugadores que ya lo descargaron lo conservan en su teléfono.`)) return;
+    const res = withoutLevel(manifest, id);
+    if (res.error) { log('✗ ' + res.error, 'err'); return; }
+    try {
+      await req('PUT', 'manifest.json', JSON.stringify(res.manifest));
+      await req('DELETE', fileName(id));
+      log(`✓ Nivel ${id} borrado.`, 'ok');
+      await load();
+    } catch (e) { log('✗ ' + e.message, 'err'); }
+  }
+
+  $('reload').onclick = load;
+  load();
+}
+</script>
+</body>
+</html>
