@@ -31,7 +31,7 @@
 <body>
 <main>
   <h1>Panel de niveles</h1>
-  <p style="color:var(--mut)">Publica, reemplaza o borra niveles descargables (21 en adelante). Los niveles 1-20 vienen dentro de la app.</p>
+  <p style="color:var(--mut)">Publica, reemplaza o borra niveles descargables (1 en adelante). Los 20 primeros también vienen dentro de la app como respaldo.</p>
 
   <h2>Niveles publicados</h2>
   <div class="card">
@@ -42,7 +42,7 @@
 
   <h2>Publicar o reemplazar un nivel</h2>
   <div class="card">
-    <label for="json">JSON del nivel (mismo formato que <code>levels/nivel_NN.json</code>; el id debe ser 21 o más)</label>
+    <label for="json">JSON del nivel (mismo formato que <code>levels/nivel_NN.json</code>; el id entre 1 y 200)</label>
     <textarea id="json" spellcheck="false" placeholder='{"id":21,"version":1,"mapa":[...],...}'></textarea>
     <div class="grid">
       <div><label for="nes">Nombre (es)</label><input id="nes" maxlength="40"></div>
@@ -74,7 +74,7 @@ function validateLevel(j) {
   if (!j || typeof j !== 'object' || Array.isArray(j)) return ['el JSON debe ser un objeto'];
   for (const k of ['id', 'version', 'mapa', 'meta', 'opciones', 'moviles', 'estrellas', 'par', 'semilla']) if (!(k in j)) errs.push(`falta el campo "${k}"`);
   if (errs.length) return errs;
-  if (!isInt(j.id) || j.id <= BUNDLED || j.id > MAX_ID) errs.push(`id debe ser un entero entre ${BUNDLED + 1} y ${MAX_ID}`);
+  if (!isInt(j.id) || j.id < 1 || j.id > MAX_ID) errs.push(`id debe ser un entero entre 1 y ${MAX_ID}`);
   if (!Array.isArray(j.mapa) || j.mapa.length !== ROWS || j.mapa.some((r) => typeof r !== 'string' || r.length !== COLS || !/^[#.a-z]+$/.test(r))) {
     errs.push(`mapa: ${ROWS} filas de ${COLS} caracteres (# . a-z)`);
     return errs;
@@ -145,7 +145,7 @@ function manifestEntry(id, sha, names, ideas) {
 /** Inserta/reemplaza una entrada. Exige ids contiguos desde 21. Devuelve {manifest} o {error}. */
 function withEntry(manifest, entry) {
   const levels = manifest.levels.filter((l) => l.id !== entry.id);
-  const maxId = levels.reduce((m, l) => Math.max(m, l.id), BUNDLED);
+  const maxId = levels.reduce((m, l) => Math.max(m, l.id), 0);
   if (entry.id > maxId + 1) return { error: `el id ${entry.id} deja un hueco: el siguiente disponible es ${maxId + 1}` };
   levels.push(entry);
   levels.sort((a, b) => a.id - b.id);

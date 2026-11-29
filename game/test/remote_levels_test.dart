@@ -78,6 +78,17 @@ void main() {
       expect(offline.level(21)!.id, 21);
     });
 
+    test('el servidor también puede servir los niveles empaquetados (1-20)', () async {
+      final lv = level21(id: 1);
+      final srv = FakeServer({
+        'manifest.json': manifest([{'id': 1, 'file': 'nivel_01.json', 'sha256': shaOf(lv)}]),
+        'nivel_01.json': lv,
+      });
+      final svc = RemoteLevelsService(config: _cfg, fetch: srv.fetch, store: MemStore());
+      expect(await svc.sync(), isTrue);
+      expect(svc.level(1)!.id, 1);
+    });
+
     test('no vuelve a descargar un nivel cuyo hash no cambió', () async {
       final lv = level21();
       final srv = FakeServer({
