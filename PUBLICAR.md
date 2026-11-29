@@ -60,6 +60,8 @@ flutter build ipa --release --export-method app-store \
 
 Sin `--dart-define` la descarga queda desactivada (la app funciona igual, solo con los 20 niveles).
 
+**Niveles 1-20 en el servidor.** El servidor también sirve los 20 primeros niveles (`server/seed/manifest.json` + `levels/`). La app los pide primero allí y, si no hay red, usa los empaquetados. Si editas un nivel 1-20 en el panel, los jugadores con la app actualizada lo reciben sin versión nueva. Los hashes del manifest deben coincidir con el contenido: no edites los archivos a mano en el servidor, usa el panel.
+
 **Crear un nivel nuevo**
 1. `node tools/new-remote-level.mjs 21` crea `levels-remote/nivel_21.json` con un mapa vacío (25 filas × 15 columnas: `#` muro, `.` libre, letras `a`-`z` = portales por pares; la zona de salida x 6-8, y 15-21 debe quedar libre).
 2. Edita el mapa, `meta` (`comer`, `longitud`, `puntos`, `sobrevivir`), `opciones`, `moviles` y los textos `nombre`/`idea`.
